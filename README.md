@@ -1,121 +1,347 @@
-# CiviTrack 🏙️
+# 🏙️ CiviTrack — Smart City Civic Complaint Management Platform
 
-Report local civic issues in **Bhopal** (potholes, garbage, broken street lights, water leaks) and track them until they're fixed.
+**Report. Track. Resolve. Build Better Cities.**
 
-**Stack:** Next.js 16 (App Router, TypeScript) · Tailwind CSS · Supabase (Postgres, Auth, Storage) · Leaflet + OpenStreetMap
+CiviTrack is a smart civic complaint management platform designed to improve communication between citizens and municipal authorities. It enables citizens to report local civic issues, track complaint progress, and stay informed while administrators and field officers manage and resolve reported problems.
+
+Built with a focus on transparency, accountability, and efficient civic issue management, CiviTrack currently focuses on Bhopal, Madhya Pradesh.
 
 ---
 
-## 🚀 Setup
+## 📌 Table of Contents
 
-### 1. Install dependencies
+- [Overview](#-overview)
+- [Problem Statement](#-problem-statement)
+- [Key Features](#-key-features)
+- [User Roles](#-user-roles)
+- [Technology Stack](#-technology-stack)
+- [Application Modules](#-application-modules)
+- [Security](#-security)
+- [Database & Migrations](#-database--migrations)
+- [Project Structure](#-project-structure)
+- [Getting Started](#-getting-started)
+- [Environment Variables](#-environment-variables)
+- [Future Scope](#-future-scope)
+
+---
+
+## 🌍 Overview
+
+Civic issues such as potholes, damaged roads, overflowing garbage, broken streetlights, drainage problems, and water leakage can negatively affect everyday life.
+
+CiviTrack provides a centralized digital platform where citizens can report these problems with descriptions, photographs, and location details.
+
+The platform supports complaint tracking, administrative management, officer assignments, status updates, and service-level monitoring.
+
+### 🎯 Project Goals
+
+- Make civic issue reporting accessible and simple.
+- Improve transparency in complaint management.
+- Help authorities organize and assign complaints.
+- Track complaint resolution progress.
+- Encourage citizen participation and accountability.
+
+---
+
+## 🚨 Problem Statement
+
+Traditional civic complaint processes can involve fragmented communication, limited visibility into complaint status, and difficulty tracking accountability.
+
+CiviTrack aims to address these challenges through a centralized platform that connects citizens, administrators, and field officers.
+
+---
+
+## ✨ Key Features
+
+### 👤 Citizen Module
+- Secure user authentication.
+- Submit civic complaints with descriptions and photographs.
+- Add complaint location using GPS and map selection.
+- Track complaint status and resolution timeline.
+- View complaint details and updates.
+- Comment and upvote reported issues.
+- Receive notifications.
+- Provide feedback after issue resolution.
+- Manage personal reports through the citizen dashboard.
+
+### 🛠️ Admin Module
+- Centralized administrative dashboard.
+- View and manage reported complaints.
+- Assign complaints to responsible officers.
+- Manage officers and ward information.
+- Monitor complaint status and priorities.
+- Track SLA performance.
+- View analytics and complaint statistics.
+- Review citizen feedback.
+
+### 👷 Officer Module
+- Officer dashboard.
+- View assigned complaints.
+- Access complaint details and status history.
+- Update complaint progress.
+- Track assigned work.
+
+### 🗺️ Map & Location
+- Interactive Bhopal complaint map.
+- Location-based complaint reporting.
+- Map visualization using Leaflet and OpenStreetMap.
+- Geographic context for reported civic issues.
+
+### ⏱️ SLA & Notifications
+- Complaint resolution monitoring.
+- SLA tracking and administrative oversight.
+- Automated SLA processing through a cron API route.
+- Notifications for relevant complaint updates.
+
+---
+
+## 👥 User Roles
+
+| Role | Responsibilities |
+|---|---|
+| Citizen | Report issues, track complaints, comment, upvote, and submit feedback. |
+| Admin | Manage complaints, officers, wards, analytics, and SLA monitoring. |
+| Officer | View assigned complaints and update their progress. |
+
+---
+
+## 💻 Technology Stack
+
+| Category | Technologies |
+|---|---|
+| Frontend | Next.js 16, React 19, TypeScript |
+| Styling | Tailwind CSS |
+| Backend | Next.js App Router, Server Actions, API Routes |
+| Database | Supabase PostgreSQL |
+| Authentication | Supabase Auth |
+| File Storage | Supabase Storage |
+| Maps | Leaflet, React Leaflet, OpenStreetMap |
+| Validation | Zod |
+| Animations | Framer Motion |
+| Icons | Lucide |
+
+---
+
+## 🧩 Application Modules
+
+| Module | Route | Purpose |
+|---|---|---|
+| Home | `/` | Main landing page |
+| Issues | `/issues` | Browse civic complaints |
+| Map | `/map` | Visualize complaints geographically |
+| New Complaint | `/issues/new` | Submit a civic complaint |
+| Complaint Details | `/issues/[id]` | View complaint details and timeline |
+| Citizen Dashboard | `/me` | Manage personal reports |
+| Notifications | `/notifications` | View notifications |
+| Admin Dashboard | `/admin` | Administrative overview |
+| Admin Issues | `/admin/issues` | Manage and assign complaints |
+| Officer Management | `/admin/officers` | Manage officers |
+| Ward Management | `/admin/wards` | Manage wards |
+| Analytics | `/admin/analytics` | View complaint analytics |
+| SLA Management | `/admin/sla` | Monitor service-level performance |
+| Officer Dashboard | `/officer` | Manage assigned work |
+
+---
+
+## 🔐 Security
+
+Security and access control are important parts of CiviTrack.
+
+Implemented security measures include:
+
+- Supabase authentication.
+- PostgreSQL Row Level Security (RLS).
+- Role-based authorization for application modules.
+- Restricted access to private complaint information.
+- Secure handling of complaint images.
+- Server-side input validation using Zod.
+- UUID validation in relevant server actions.
+- Safe redirect validation.
+- Timing-safe cron authentication.
+- Production demo-mode safeguards.
+- Safer database error handling.
+
+**Note:** Production security verification and deployment checks must be completed before public production release.
+
+---
+
+## 🗄️ Database & Migrations
+
+CiviTrack uses Supabase PostgreSQL for storing application data.
+
+The database includes modules for:
+
+- User profiles and roles.
+- Departments and complaint categories.
+- Civic complaints and location details.
+- Complaint status history.
+- Comments and upvotes.
+- Notifications and feedback.
+- Officer assignments and SLA-related records.
+
+### Database Setup
+
+Database migrations are maintained in:
+
+`supabase/migrations/`
+
+Apply all migration files in filename order, including migrations `0001` through `0008`, using the appropriate migration workflow.
+
+Do not run only the initial schema and lookup migrations; later migrations contain additional database changes and security updates.
+
+---
+
+## 📁 Project Structure
+
+```text
+civitrack/
+│
+├── app/
+│   ├── admin/
+│   ├── api/
+│   ├── auth/
+│   ├── issues/
+│   ├── map/
+│   ├── me/
+│   ├── notifications/
+│   └── officer/
+│
+├── components/
+│   ├── admin/
+│   ├── officer/
+│   └── ...
+│
+├── lib/
+│   ├── actions/
+│   └── supabase/
+│
+├── supabase/
+│   ├── migrations/
+│   └── seed_demo.sql
+│
+├── public/
+├── proxy.ts
+├── .env.example
+├── package.json
+└── README.md
+```
+
+---
+
+## ⚙️ Getting Started
+
+### Prerequisites
+
+Before running the project, install:
+
+- Node.js (compatible with the project's Next.js requirements).
+- npm.
+- A Supabase account.
+- Git.
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/tanujlowanshi2006/-CiviTrack.git
+cd -CiviTrack
+```
+
+### 2. Install Dependencies
 
 ```bash
 npm install
 ```
 
-### 2. Create a free Supabase project
+### 3. Create a Supabase Project
 
-1. Go to <https://supabase.com> → **Sign in** → **New project**.
-2. Name: `civitrack`. Pick a strong database password (save it somewhere).
-3. Region: **South Asia (Mumbai)** for the lowest latency from Bhopal.
-4. Wait about 2 minutes for the project to finish provisioning.
+1. Visit [Supabase](https://supabase.com/).
+2. Create a new project.
+3. Select a suitable region.
+4. Wait for the database to finish provisioning.
 
-### 3. Run the database scripts
+### 4. Configure Environment Variables
 
-In the Supabase dashboard, open **SQL Editor → New query**, paste each file's contents and click **Run**, in this order:
+Create your local environment file:
 
-| # | File | What it does |
-|---|------|--------------|
-| 1 | [`supabase/migrations/0001_schema.sql`](supabase/migrations/0001_schema.sql) | Tables, triggers, Row Level Security, stats view, `issue-photos` storage bucket |
-| 2 | [`supabase/migrations/0002_lookup_data.sql`](supabase/migrations/0002_lookup_data.sql) | BMC departments + issue categories |
+```bash
+copy .env.example .env.local
+```
 
-> Run each file once only. Re-running `0001` on the same project fails because the tables already exist.
+Add the required Supabase project URL and publishable/anon key using the variable names defined in `.env.example`.
 
-### 4. Connect the app
+**Important:** Never expose your Supabase service-role key, database password, or other secrets in public repositories.
 
-1. In Supabase, open **Project Settings → API** (or click **Connect** at the top).
-2. Copy `.env.example` to `.env.local`:
-   ```bash
-   copy .env.example .env.local
-   ```
-3. Fill in `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` (the **anon** / **publishable** key, never the `service_role` / secret key).
+### 5. Apply Database Migrations
 
-### 5. Configure auth (recommended for development)
+Apply all SQL migration files from `supabase/migrations/` in their filename order using the project's migration workflow.
 
-**Authentication → Sign In / Providers → Email**: turn **off** "Confirm email" so you can log in right after signing up during development. Turn it back on before going live.
+### 6. Configure Supabase Authentication
 
-**Authentication → URL Configuration**: set Site URL to `http://localhost:3000`.
+Configure the authentication providers and redirect URLs according to your local development environment.
 
-### 6. Start the app
+For local development, use:
+
+```text
+http://localhost:3000
+```
+
+Review email confirmation and production authentication settings before deployment.
+
+### 7. Start the Development Server
 
 ```bash
 npm run dev
 ```
 
-Open <http://localhost:3000>.
+Open:
 
-### 7. Make yourself an admin
-
-1. Sign up in the app with your email.
-2. In Supabase **SQL Editor**, run:
-   ```sql
-   update public.profiles
-   set role = 'admin'
-   where id = (select id from auth.users where email = 'you@example.com');
-   ```
-3. Log out and back in. You now have access to `/admin`.
-
-### 8. (Optional) Load Bhopal demo data
-
-Once at least one user exists, run [`supabase/seed_demo.sql`](supabase/seed_demo.sql) in the SQL Editor. It adds 18 sample issues across MP Nagar, Arera Colony, New Market, Kolar Road, BHEL, Lalghati and other localities, each with a realistic status timeline.
-
-To remove them later:
-```sql
-delete from public.issues where title like '[Demo]%';
+```text
+http://localhost:3000
 ```
 
 ---
 
-## 🗂️ Database overview
+## 📸 Screenshots
 
-| Table | Purpose |
-|-------|---------|
-| `profiles` | One row per user (`role` = `citizen` or `admin`), created automatically on sign-up |
-| `departments` | BMC departments (Roads & PWD, Sanitation, Street Lighting, ...) |
-| `categories` | Issue types, each with a default department, icon and map color |
-| `issues` | The reports: location, photo, status, priority, upvote/comment counts |
-| `status_history` | Timeline of every status change (written automatically by a trigger) |
-| `comments`, `upvotes` | Citizen engagement |
-| `issue_stats` (view) | Total / open / resolved counts and average resolution time |
+Screenshots of the application will be added here.
 
-**Security rules (enforced in the database):**
-- Anyone can view issues, comments and the timeline.
-- Logged-in users can report issues, comment and upvote.
-- Reporters can edit or delete their issue only while it is still `reported`.
-- Only admins can change status, priority, department or the resolution.
-- Photos are uploaded to `issue-photos/<user-id>/...` (max 5 MB; JPEG, PNG or WebP).
+Suggested screenshots:
 
-Admins change status with a note through an RPC:
-```ts
-await supabase.rpc("update_issue_status", {
-  p_issue_id: id,
-  p_status: "in_progress",
-  p_note: "Field team dispatched",
-});
-```
+- Home / Landing Page
+- Citizen Dashboard
+- Complaint Submission
+- Complaint Details & Timeline
+- Interactive Bhopal Map
+- Admin Dashboard
+- Officer Dashboard
+- Analytics & SLA Management
 
 ---
 
-## 📁 Project structure
+## 🚀 Future Scope
 
-```
-civitrack/
-├── app/                  # Next.js routes
-├── lib/supabase/         # browser / server / proxy Supabase clients
-├── proxy.ts              # session refresh + protects /issues/new, /me, /admin
-├── supabase/
-│   ├── migrations/       # 0001_schema.sql, 0002_lookup_data.sql
-│   └── seed_demo.sql     # optional Bhopal demo data
-└── .env.example
-```
+Potential future improvements include:
+
+- AI-powered civic complaint categorization.
+- Duplicate complaint detection.
+- Advanced complaint analytics.
+- Improved real-time notifications.
+- Mobile application support.
+- More intelligent complaint prioritization.
+- Expansion to additional cities.
+
+---
+
+## 👨‍💻 Developer
+
+Developed as an individual full-stack development project to explore modern web technologies, database security, role-based access control, and real-world civic problem solving.
+
+**Project:** CiviTrack  
+**Domain:** Smart City / Civic Technology  
+**Location Focus:** Bhopal, Madhya Pradesh, India
+
+---
+
+## 📄 License
+
+Add a license before allowing others to reuse or distribute this project. Until a license is added, all rights are reserved by the copyright holder.
