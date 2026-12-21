@@ -59,8 +59,36 @@ export function initials(name: string | null | undefined) {
     .join("");
 }
 
-/** Only allow same-site relative redirects. */
-export function safeNext(next: string | null | undefined, fallback = "/me") {
-  if (!next || !next.startsWith("/") || next.startsWith("//")) return fallback;
-  return next;
+/** Only allow safe same-site relative redirects. */
+export function safeNext(next: string | null | undefined, fallback = "/me"): string {
+  if (typeof next !== "string") return fallback;
+  const trimmed = next.trim();
+  if (!trimmed) return fallback;
+
+  // Reject ASCII control characters (CR, LF, TAB, NUL, DEL) and backslashes
+  if (/[\u0000-\u001F\u007F\\]/.test(trimmed)) return fallback;
+
+  // Must start with a single leading slash (rejects external URLs and //evil.com)
+  if (!trimmed.startsWith("/") || trimmed.startsWith("//")) return fallback;
+
+  // Reject malformed percent-encoding and encoded backslash / control / double-slash bypasses
+  let decoded: string;
+  try {
+    decoded = decodeURIComponent(trimmed);
+  } catch {
+    return fallback;
+  }
+  if (/[\u0000-\u001F\u007F\\]/.test(decoded) || decoded.startsWith("//")) {
+    return fallback;
+  }
+
+  // Final origin validation against a fixed dummy origin
+  try {
+    const parsed = new URL(trimmed, "https://civitrack.invalid");
+    if (parsed.origin !== "https://civitrack.invalid") return fallback;
+    if (!parsed.pathname.startsWith("/") || parsed.pathname.startsWith("//")) return fallback;
+    return `${parsed.pathname}${parsed.search}${parsed.hash}`;
+  } catch {
+    return fallback;
+  }
 }

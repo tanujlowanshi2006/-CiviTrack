@@ -2,8 +2,9 @@
 
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
-import { isSupabaseConfigured } from "@/lib/supabase/config";
+import { isDemoModeAllowed, isSupabaseConfigured, SERVICE_UNAVAILABLE_MESSAGE } from "@/lib/supabase/config";
 import { parseUuid } from "@/lib/validation";
+import { handleActionDbError } from "@/lib/action-errors";
 
 export async function markNotificationRead(
   notificationId: string,
@@ -14,6 +15,9 @@ export async function markNotificationRead(
   }
 
   if (!isSupabaseConfigured) {
+    if (!isDemoModeAllowed) {
+      return { ok: false, error: SERVICE_UNAVAILABLE_MESSAGE, persisted: false };
+    }
     return { ok: true, persisted: false };
   }
 
@@ -34,7 +38,10 @@ export async function markNotificationRead(
     if (error.message.includes("notifications") && error.message.includes("schema cache")) {
       return { ok: true, persisted: false };
     }
-    return { ok: false, error: error.message };
+    return {
+      ok: false,
+      error: handleActionDbError("markNotificationRead", error, "Could not update notification status. Please try again."),
+    };
   }
 
   revalidatePath("/", "layout");
@@ -48,6 +55,9 @@ export async function markAllNotificationsRead(): Promise<{
   persisted?: boolean;
 }> {
   if (!isSupabaseConfigured) {
+    if (!isDemoModeAllowed) {
+      return { ok: false, error: SERVICE_UNAVAILABLE_MESSAGE, persisted: false };
+    }
     return { ok: true, persisted: false };
   }
 
@@ -67,7 +77,10 @@ export async function markAllNotificationsRead(): Promise<{
     if (error.message.includes("notifications") && error.message.includes("schema cache")) {
       return { ok: true, persisted: false };
     }
-    return { ok: false, error: error.message };
+    return {
+      ok: false,
+      error: handleActionDbError("markAllNotificationsRead", error, "Could not update notifications. Please try again."),
+    };
   }
 
   revalidatePath("/", "layout");

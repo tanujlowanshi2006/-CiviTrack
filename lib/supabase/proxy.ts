@@ -1,7 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { isProtectedIssueDetailPath } from "@/lib/issue-access";
-import { isSupabaseConfigured } from "./config";
+import { isDemoModeAllowed, isSupabaseConfigured } from "./config";
 
 const PROTECTED_PREFIXES = ["/issues/new", "/me", "/admin", "/officer", "/notifications"];
 
@@ -13,7 +13,24 @@ const PROTECTED_PREFIXES = ["/issues/new", "/me", "/admin", "/officer", "/notifi
 export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({ request });
 
-  if (!isSupabaseConfigured) return response; // Supabase not configured yet
+  const path = request.nextUrl.pathname;
+  const requiresAuth =
+    PROTECTED_PREFIXES.some((p) => path === p || path.startsWith(`${p}/`)) ||
+    isProtectedIssueDetailPath(path);
+
+  if (!isSupabaseConfigured) {
+    if (isDemoModeAllowed) {
+      return response; // Local development preview mode
+    }
+    // Fail closed in production when Supabase configuration is missing
+    if (requiresAuth) {
+      const loginUrl = request.nextUrl.clone();
+      loginUrl.pathname = "/login";
+      loginUrl.searchParams.set("error", "service_unavailable");
+      return NextResponse.redirect(loginUrl);
+    }
+    return response;
+  }
 
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -37,11 +54,6 @@ export async function updateSession(request: NextRequest) {
   const {
     data: { user },
   } = await supabase.auth.getUser();
-
-  const path = request.nextUrl.pathname;
-  const requiresAuth =
-    PROTECTED_PREFIXES.some((p) => path === p || path.startsWith(`${p}/`)) ||
-    isProtectedIssueDetailPath(path);
 
   if (!user && requiresAuth) {
     const loginUrl = request.nextUrl.clone();

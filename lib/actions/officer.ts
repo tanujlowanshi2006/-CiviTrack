@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { parseUuid } from "@/lib/validation";
 import { createClient } from "@/lib/supabase/server";
-import { isSupabaseConfigured } from "@/lib/supabase/config";
+import { isDemoModeAllowed, isSupabaseConfigured, SERVICE_UNAVAILABLE_MESSAGE } from "@/lib/supabase/config";
 import type { FormState, StatusHistoryEntry, UserRole } from "@/lib/types";
 
 const officerUpdateSchema = z
@@ -40,6 +40,9 @@ export async function officerUpdateAssignedComplaint(formData: FormData): Promis
   }
 
   if (!isSupabaseConfigured) {
+    if (!isDemoModeAllowed) {
+      return { ok: false, error: SERVICE_UNAVAILABLE_MESSAGE };
+    }
     return { ok: true, message: "Updated in preview mode." };
   }
 
@@ -107,6 +110,9 @@ export async function officerGetAssignedIssueHistory(issueId: string): Promise<{
   }
 
   if (!isSupabaseConfigured) {
+    if (!isDemoModeAllowed) {
+      return { ok: false, history: [], error: SERVICE_UNAVAILABLE_MESSAGE };
+    }
     return { ok: true, history: [] };
   }
 

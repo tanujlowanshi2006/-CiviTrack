@@ -3,7 +3,7 @@ import { Logo } from "@/components/ui/logo";
 import { NavLinks } from "./nav-links";
 import { UserArea } from "./user-area";
 import { ScrollProgressBar, StickyHeaderSurface } from "./header-scroll-chrome";
-import { isSupabaseConfigured } from "@/lib/supabase/config";
+import { isDemoModeAllowed } from "@/lib/supabase/config";
 
 export function SiteHeader() {
   return (
@@ -24,7 +24,7 @@ export function SiteHeader() {
           </div>
         </div>
       </StickyHeaderSurface>
-      {!isSupabaseConfigured && (
+      {isDemoModeAllowed && (
         <div className="border-b border-[rgba(180,35,60,0.16)] bg-[#FFF1F3]/95 px-3 py-1.5 text-center text-[11.5px] leading-snug text-[#765B62] backdrop-blur-md sm:px-4 sm:py-2 sm:text-[12.5px]">
           <strong className="font-semibold text-[#B4233C]">Interactive Smart-City Preview:</strong>{" "}
           <span className="hidden sm:inline">

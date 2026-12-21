@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { ArrowLeft, Landmark, LogIn } from "lucide-react";
 import { getSessionUser } from "@/lib/auth";
-import { isSupabaseConfigured } from "@/lib/supabase/config";
+import { isDemoModeAllowed } from "@/lib/supabase/config";
 import { Logo } from "@/components/ui/logo";
 import { ButtonLink } from "@/components/ui/button";
 import { AdminNavLinks, AdminMobileDrawer, AdminUserBadge } from "./admin-nav-client";
@@ -10,7 +10,7 @@ import { AdminNavLinks, AdminMobileDrawer, AdminUserBadge } from "./admin-nav-cl
 async function AdminAuthSlot() {
   const session = await getSessionUser();
 
-  if (!isSupabaseConfigured) {
+  if (isDemoModeAllowed) {
     return (
       <div className="flex items-center gap-2">
         <span className="hidden items-center gap-1.5 rounded-full bg-saffron-500/15 px-3 py-1 text-xs font-semibold text-saffron-300 ring-1 ring-saffron-400/30 sm:inline-flex">
@@ -70,7 +70,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           </div>
         </div>
 
-        {!isSupabaseConfigured && (
+        {isDemoModeAllowed && (
           <div className="border-t border-[rgba(180,35,60,0.14)] bg-[#FFF1F3] px-4 py-2 text-center text-xs text-[#765B62]">
             <strong className="font-semibold text-[#B4233C]">Interactive Demo Mode:</strong> Explore Bhopal municipal analytics, department routing, status updates and live map pins using sample dockets until Supabase is connected in{" "}
             <code className="rounded bg-white px-1.5 py-0.5 font-mono text-[11px] text-[#30151B] ring-1 ring-[rgba(180,35,60,0.18)]">.env.local</code>.

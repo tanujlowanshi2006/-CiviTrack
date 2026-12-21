@@ -5,12 +5,14 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
-import { isSupabaseConfigured } from "@/lib/supabase/config";
+import { getUnconfiguredActionMessage, isSupabaseConfigured } from "@/lib/supabase/config";
 import { safeNext } from "@/lib/utils";
 import type { FormState } from "@/lib/types";
 
 const NOT_CONFIGURED: FormState = {
-  error: "Supabase isn't connected yet. Add your project URL and anon key to .env.local, then restart the dev server.",
+  error: getUnconfiguredActionMessage(
+    "Supabase isn't connected yet. Add your project URL and anon key to .env.local, then restart the dev server.",
+  ),
 };
 
 async function siteOrigin() {

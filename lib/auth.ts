@@ -2,7 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { isSupabaseConfigured } from "@/lib/supabase/config";
+import { isDemoModeAllowed, isSupabaseConfigured } from "@/lib/supabase/config";
 import type { Profile } from "@/lib/types";
 
 export interface SessionUser {
@@ -53,7 +53,10 @@ export type AdminAccessResult =
  */
 export async function checkAdminAccess(next = "/admin"): Promise<AdminAccessResult> {
   if (!isSupabaseConfigured) {
-    return { allowed: true, isDemo: true, user: null };
+    if (isDemoModeAllowed) {
+      return { allowed: true, isDemo: true, user: null };
+    }
+    redirect("/login?error=service_unavailable");
   }
   const user = await getSessionUser();
   if (!user) {
@@ -88,7 +91,10 @@ export type OfficerAccessResult =
  */
 export async function checkOfficerAccess(next = "/officer"): Promise<OfficerAccessResult> {
   if (!isSupabaseConfigured) {
-    return { allowed: true, isDemo: true, user: null, officer: null };
+    if (isDemoModeAllowed) {
+      return { allowed: true, isDemo: true, user: null, officer: null };
+    }
+    redirect("/login?error=service_unavailable");
   }
   const user = await getSessionUser();
   if (!user) {

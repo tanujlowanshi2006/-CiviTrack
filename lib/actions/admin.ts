@@ -3,8 +3,9 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { parseUuid } from "@/lib/validation";
+import { handleActionDbError } from "@/lib/action-errors";
 import { createClient } from "@/lib/supabase/server";
-import { isSupabaseConfigured } from "@/lib/supabase/config";
+import { isDemoModeAllowed, isSupabaseConfigured, SERVICE_UNAVAILABLE_MESSAGE } from "@/lib/supabase/config";
 import { DEMO_ISSUES, getDemoHistory } from "@/lib/demo-data";
 import type { FormState, StatusHistoryEntry, UserRole } from "@/lib/types";
 
@@ -48,6 +49,9 @@ export async function adminUpdateComplaint(formData: FormData): Promise<AdminUpd
       : parsed.data.assignedOfficerId;
 
   if (!isSupabaseConfigured) {
+    if (!isDemoModeAllowed) {
+      return { ok: false, error: SERVICE_UNAVAILABLE_MESSAGE };
+    }
     return {
       ok: true,
       demoApplied: true,
@@ -74,8 +78,14 @@ export async function adminUpdateComplaint(formData: FormData): Promise<AdminUpd
     .eq("id", parsed.data.issueId)
     .maybeSingle();
 
-  if (fetchErr || !current) {
-    return { ok: false, error: fetchErr?.message ?? "Complaint not found." };
+  if (fetchErr) {
+    return {
+      ok: false,
+      error: handleActionDbError("adminUpdateComplaint:fetch", fetchErr, "Could not load complaint details. Please try again."),
+    };
+  }
+  if (!current) {
+    return { ok: false, error: "Complaint not found." };
   }
 
   // 1) Update priority, department assignment, optional officer assignment, and optional resolution note
@@ -98,7 +108,10 @@ export async function adminUpdateComplaint(formData: FormData): Promise<AdminUpd
     patchErr = retry.error;
   }
   if (patchErr) {
-    return { ok: false, error: patchErr.message };
+    return {
+      ok: false,
+      error: handleActionDbError("adminUpdateComplaint:patch", patchErr, "Could not update complaint details. Please try again."),
+    };
   }
 
   // 2) If status changed, invoke the database RPC so status_history logs the admin note atomically
@@ -109,7 +122,10 @@ export async function adminUpdateComplaint(formData: FormData): Promise<AdminUpd
       p_note: parsed.data.note || null,
     });
     if (rpcErr) {
-      return { ok: false, error: rpcErr.message };
+      return {
+        ok: false,
+        error: handleActionDbError("adminUpdateComplaint:status", rpcErr, "Could not update complaint status. Please try again."),
+      };
     }
   }
 
@@ -136,6 +152,9 @@ export async function adminDeleteComplaint(issueId: string): Promise<AdminUpdate
   }
 
   if (!isSupabaseConfigured) {
+    if (!isDemoModeAllowed) {
+      return { ok: false, error: SERVICE_UNAVAILABLE_MESSAGE };
+    }
     return {
       ok: true,
       demoApplied: true,
@@ -155,7 +174,12 @@ export async function adminDeleteComplaint(issueId: string): Promise<AdminUpdate
   }
 
   const { error } = await supabase.from("issues").delete().eq("id", validIssueId);
-  if (error) return { ok: false, error: error.message };
+  if (error) {
+    return {
+      ok: false,
+      error: handleActionDbError("adminDeleteComplaint", error, "Could not delete complaint. Please try again."),
+    };
+  }
 
   revalidatePath("/");
   revalidatePath("/issues");
@@ -176,6 +200,9 @@ export async function adminGetIssueHistory(issueId: string): Promise<{
   error?: string;
 }> {
   if (!isSupabaseConfigured) {
+    if (!isDemoModeAllowed) {
+      return { ok: false, history: [], error: SERVICE_UNAVAILABLE_MESSAGE };
+    }
     const found = DEMO_ISSUES.find((i) => i.id === issueId);
     return { ok: true, history: found ? getDemoHistory(found) : [] };
   }
@@ -198,7 +225,11 @@ export async function adminGetIssueHistory(issueId: string): Promise<{
     .order("changed_at", { ascending: true });
 
   if (error) {
-    return { ok: false, history: [], error: error.message };
+    return {
+      ok: false,
+      history: [],
+      error: handleActionDbError("adminGetIssueHistory", error, "Could not load complaint status history. Please try again."),
+    };
   }
 
   const rows = (rawRows ?? []) as StatusHistoryEntry[];
@@ -258,6 +289,9 @@ export async function adminSaveOfficer(formData: FormData): Promise<AdminUpdateR
   }
 
   if (!isSupabaseConfigured) {
+    if (!isDemoModeAllowed) {
+      return { ok: false, error: SERVICE_UNAVAILABLE_MESSAGE };
+    }
     return { ok: true, demoApplied: true, message: "Officer saved in preview mode." };
   }
 
@@ -293,7 +327,10 @@ export async function adminSaveOfficer(formData: FormData): Promise<AdminUpdateR
       .update({ role: "officer" })
       .eq("id", parsed.data.userId);
     if (roleErr) {
-      return { ok: false, error: roleErr.message };
+      return {
+        ok: false,
+        error: handleActionDbError("adminSaveOfficer:role", roleErr, "Could not update user role. Please try again."),
+      };
     }
   }
 
@@ -309,7 +346,10 @@ export async function adminSaveOfficer(formData: FormData): Promise<AdminUpdateR
   );
 
   if (upsertErr) {
-    return { ok: false, error: upsertErr.message };
+    return {
+      ok: false,
+      error: handleActionDbError("adminSaveOfficer:upsert", upsertErr, "Could not save officer details. Please try again."),
+    };
   }
 
   revalidatePath("/admin/officers");
@@ -330,6 +370,9 @@ export async function adminDemoteOfficer(officerUserId: string): Promise<AdminUp
     return { ok: false, error: "Invalid officer ID." };
   }
   if (!isSupabaseConfigured) {
+    if (!isDemoModeAllowed) {
+      return { ok: false, error: SERVICE_UNAVAILABLE_MESSAGE };
+    }
     return { ok: true, demoApplied: true, message: "Officer removed in preview mode." };
   }
 
@@ -346,7 +389,10 @@ export async function adminDemoteOfficer(officerUserId: string): Promise<AdminUp
 
   const { error: delErr } = await supabase.from("officers").delete().eq("user_id", officerUserId);
   if (delErr) {
-    return { ok: false, error: delErr.message };
+    return {
+      ok: false,
+      error: handleActionDbError("adminDemoteOfficer:delete", delErr, "Could not remove officer from roster. Please try again."),
+    };
   }
 
   const { error: roleErr } = await supabase
@@ -354,7 +400,10 @@ export async function adminDemoteOfficer(officerUserId: string): Promise<AdminUp
     .update({ role: "citizen" })
     .eq("id", officerUserId);
   if (roleErr) {
-    return { ok: false, error: roleErr.message };
+    return {
+      ok: false,
+      error: handleActionDbError("adminDemoteOfficer:role", roleErr, "Could not revert officer role. Please try again."),
+    };
   }
 
   revalidatePath("/admin/officers");

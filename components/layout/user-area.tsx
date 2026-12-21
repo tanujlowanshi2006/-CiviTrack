@@ -1,6 +1,6 @@
 import { getSessionUser } from "@/lib/auth";
 import { getUserNotifications } from "@/lib/queries";
-import { isSupabaseConfigured } from "@/lib/supabase/config";
+import { isDemoModeAllowed } from "@/lib/supabase/config";
 import { UserMenu, MobileNav, type NavUser } from "./user-menu";
 import { NotificationBell } from "@/components/notifications/notification-bell";
 import { ButtonLink } from "@/components/ui/button";
@@ -17,7 +17,7 @@ export async function UserArea() {
     : null;
 
   const notifData =
-    session || !isSupabaseConfigured
+    session || isDemoModeAllowed
       ? await getUserNotifications(session?.id ?? "00000000-0000-0000-0000-000000000001", 20)
       : null;
 

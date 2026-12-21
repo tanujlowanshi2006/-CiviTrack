@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { parseUuid } from "@/lib/validation";
+import { executeDeleteOwnIssue } from "@/lib/delete-own-issue";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { isInBhopal, MAX_PHOTO_BYTES, PHOTO_BUCKET } from "@/lib/constants";
@@ -235,19 +236,32 @@ export async function deleteOwnIssue(issueId: string) {
   } = await supabase.auth.getUser();
   if (!user) redirect("/login");
 
-  const { data: target } = await supabase
-    .from("issues")
-    .select("photo_url")
-    .eq("id", validIssueId)
-    .eq("reporter_id", user.id)
-    .eq("status", "reported")
-    .maybeSingle();
+  const result = await executeDeleteOwnIssue(validIssueId, user.id, {
+    fetchOwnReportedIssue: async (id) => {
+      const { data, error } = await supabase
+        .from("issues")
+        .select("photo_url")
+        .eq("id", id)
+        .eq("reporter_id", user.id)
+        .eq("status", "reported")
+        .maybeSingle();
+      return { data: (data as { photo_url: string | null } | null) ?? null, error };
+    },
+    deleteOwnReportedIssue: async (id) => {
+      const { error } = await supabase
+        .from("issues")
+        .delete()
+        .eq("id", id)
+        .eq("reporter_id", user.id)
+        .eq("status", "reported");
+      return { error };
+    },
+    removeStoragePhoto: async (path) => {
+      await supabase.storage.from(PHOTO_BUCKET).remove([path]);
+    },
+  });
 
-  await supabase.from("issues").delete().eq("id", validIssueId).eq("reporter_id", user.id).eq("status", "reported");
-
-  if (target?.photo_url && !/^https?:\/\//i.test(target.photo_url)) {
-    await supabase.storage.from(PHOTO_BUCKET).remove([target.photo_url]);
-  }
+  if (!result.deleted) return;
 
   revalidatePath("/");
   revalidatePath("/issues");
