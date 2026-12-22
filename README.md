@@ -6,6 +6,31 @@ Report local civic issues in **Bhopal** (potholes, garbage, broken street lights
 
 ---
 
+## 📸 Project Screenshots
+
+### Home Page
+![CiviTrack Home Page](public/screenshots/homepage.png.png)
+
+### Citizen Dashboard
+![CiviTrack Citizen Dashboard](public/screenshots/citizen.png.png)
+
+### Officer Dashboard
+![CiviTrack Officer Dashboard](public/screenshots/officer.png.png)
+
+### Admin Dashboard
+![CiviTrack Admin Dashboard](public/screenshots/admin.png.png)
+
+### Bhopal Operations Map
+![CiviTrack Bhopal Operations Map](public/screenshots/gsi-map.png.png)
+
+### Analytics Dashboard
+![CiviTrack Analytics Dashboard](public/screenshots/analytic.png.png)
+
+### SLA Management
+![CiviTrack SLA Management](public/screenshots/sla.png.png)
+
+---
+
 ## 🚀 Setup
 
 ### 1. Install dependencies
