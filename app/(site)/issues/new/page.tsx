@@ -38,7 +38,6 @@ async function ReportFormLoader() {
 export default function NewIssuePage() {
   return (
     <PageTransition>
-      {/* Smart-city Hero Header */}
       <div className="relative overflow-hidden border-b border-[rgba(180,35,60,0.16)] bg-[#FFF7F7] text-[#30151B]">
         <div className="bg-grid-dark mask-fade-b pointer-events-none absolute inset-0 opacity-75" />
         <div className="pointer-events-none absolute -top-24 right-1/4 size-80 rounded-full bg-electric-500/25 blur-3xl" />

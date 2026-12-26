@@ -17,7 +17,6 @@ export function MapExplorer({ issues, categories }: { issues: IssueWithRelations
   const [q, setQ] = useState("");
   const [selectedId, setSelectedId] = useState<string | null>(issues[0]?.id ?? null);
 
-  // Dynamically build ward/locality options from live issues
   const wardOptions = useMemo(() => {
     const map = new Map<string, { label: string; count: number }>();
     for (const item of issues) {
@@ -53,7 +52,6 @@ export function MapExplorer({ issues, categories }: { issues: IssueWithRelations
 
   return (
     <div className="grid gap-5 lg:grid-cols-[24rem_minmax(0,1fr)]">
-      {/* Filter + list rail */}
       <div className="glass-civic flex max-h-[42rem] flex-col overflow-hidden rounded-3xl">
         <div className="space-y-3 border-b border-[rgba(180,35,60,0.16)] p-4">
           <div className="relative">
@@ -163,11 +161,9 @@ export function MapExplorer({ issues, categories }: { issues: IssueWithRelations
         </div>
       </div>
 
-      {/* Interactive Leaflet Map */}
       <div className="relative h-[30rem] overflow-hidden rounded-3xl shadow-civic ring-1 ring-[rgba(180,35,60,0.16)] lg:h-[42rem]">
         <IssuesMap issues={filtered} selectedId={selectedId} onSelect={setSelectedId} />
 
-        {/* Map Legend */}
         <div className="pointer-events-none absolute top-3 right-3 z-[400] hidden flex-wrap items-center gap-2.5 rounded-2xl bg-white/90 px-3.5 py-2 text-xs shadow-civic ring-1 ring-[rgba(180,35,60,0.16)] backdrop-blur-md sm:flex">
           {(["reported", "acknowledged", "in_progress", "resolved"] as const).map((s) => (
             <span key={s} className="inline-flex items-center gap-1.5 font-medium text-[#30151B]">

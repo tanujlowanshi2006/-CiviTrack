@@ -58,8 +58,8 @@ test("5. Encoded, control-character, and malformed bypass attempts are rejected"
     "/me\r\nLocation: https://evil.com",
     "/me\t/admin",
     "/me\u0000",
-    "/%E0%A4%A", // malformed percent encoding
-    "/%ZZ", // malformed percent encoding
+    "/%E0%A4%A",
+    "/%ZZ",
   ];
   for (const target of bypasses) {
     assert.equal(safeNext(target), "/me", `Expected fallback for ${JSON.stringify(target)}`);

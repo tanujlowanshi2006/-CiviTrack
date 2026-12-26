@@ -102,7 +102,6 @@ export function AdminFeedbackClient({
 
   return (
     <div className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
-      {/* Hero Banner */}
       <section className="glass-dark relative overflow-hidden rounded-3xl p-6 text-[#30151B] sm:p-8">
         <div className="bg-grid-dark pointer-events-none absolute inset-0 opacity-65" />
         <div className="pointer-events-none absolute -top-24 right-8 size-72 rounded-full bg-amber-50/90 blur-3xl" />
@@ -153,7 +152,6 @@ export function AdminFeedbackClient({
         </Alert>
       )}
 
-      {/* KPI Strip: Total Feedback, Average Rating, 5-Star Ratings, Low Ratings */}
       <section aria-label="Feedback summary metrics" className="grid grid-cols-2 gap-3.5 lg:grid-cols-4">
         <div className="rounded-3xl bg-white/75 p-4 shadow-soft ring-1 ring-[rgba(180,35,60,0.16)] sm:p-5">
           <div className="flex items-center justify-between text-xs font-semibold text-[#765B62]">
@@ -210,7 +208,6 @@ export function AdminFeedbackClient({
         </div>
       </section>
 
-      {/* Filters Bar */}
       <section aria-label="Feedback filters" className="rounded-3xl bg-white/75 p-4 shadow-soft ring-1 ring-[rgba(180,35,60,0.16)] sm:p-5">
         <form onSubmit={handleApply} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5 lg:items-end">
           <label className="block space-y-1">
@@ -284,7 +281,6 @@ export function AdminFeedbackClient({
         </form>
       </section>
 
-      {/* Feedback List (Desktop Table + Mobile Cards) */}
       <section className="rounded-3xl bg-white/75 p-5 shadow-soft ring-1 ring-[rgba(180,35,60,0.16)] sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -310,7 +306,6 @@ export function AdminFeedbackClient({
           </div>
         ) : (
           <>
-            {/* Desktop Table */}
             <div className="mt-5 hidden overflow-x-auto md:block">
               <table className="w-full border-collapse text-left text-sm">
                 <thead>
@@ -358,7 +353,6 @@ export function AdminFeedbackClient({
               </table>
             </div>
 
-            {/* Mobile Cards */}
             <div className="mt-4 space-y-3 md:hidden">
               {items.map((row) => (
                 <div
@@ -391,7 +385,6 @@ export function AdminFeedbackClient({
               ))}
             </div>
 
-            {/* Pagination */}
             {totalPages > 1 && (
               <div className="mt-5 flex items-center justify-between border-t border-[rgba(180,35,60,0.16)] pt-4 text-xs">
                 <span className="font-medium text-[#765B62]">

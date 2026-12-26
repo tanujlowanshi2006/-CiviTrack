@@ -24,15 +24,6 @@ export interface SubmitFeedbackResult extends FormState {
   feedback?: ComplaintFeedback;
 }
 
-/**
- * Submits a 1–5 star citizen rating and optional comment for a resolved complaint.
- * Enforces:
- *  - Authenticated citizen session
- *  - Rating 1..5 validation
- *  - Complaint ownership (`reporter_id === user.id`)
- *  - Complaint resolved status (`status === 'resolved'`)
- *  - Single submission per complaint (DB UNIQUE constraint + friendly duplicate check)
- */
 export async function submitComplaintFeedback(formData: FormData): Promise<SubmitFeedbackResult> {
   const parsed = feedbackSchema.safeParse({
     complaintId: formData.get("complaintId"),
@@ -65,7 +56,6 @@ export async function submitComplaintFeedback(formData: FormData): Promise<Submi
     return { ok: false, error: "Please sign in to submit feedback." };
   }
 
-  // Server-side ownership and resolved-status verification (in addition to DB RLS & trigger)
   const { data: issue, error: issueErr } = await supabase
     .from("issues")
     .select("id, reporter_id, status")

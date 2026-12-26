@@ -20,14 +20,6 @@ export interface DeleteOwnIssueResult {
   reason?: "invalid_id" | "unauthenticated" | "not_found_or_unauthorized" | "db_error";
 }
 
-/**
- * Executes citizen self-deletion of a reported complaint with strict guard ordering:
- * 1. Validate UUID.
- * 2. Require authenticated user ID.
- * 3. Fetch owned `reported` issue record.
- * 4. Delete owned `reported` issue record and check for DB errors immediately.
- * 5. Remove private Storage photo ONLY after DB deletion succeeds.
- */
 export async function executeDeleteOwnIssue(
   issueId: string,
   userId: string | null | undefined,

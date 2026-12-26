@@ -1,9 +1,5 @@
 import type { IssuePriority, IssueStatus, SlaRule, SlaStatus } from "@/lib/types";
 
-/**
- * Fallback SLA defaults used ONLY before `0006_sla_escalation.sql` is applied.
- * Once the migration is executed, all deadlines and thresholds come live from `public.sla_rules`.
- */
 export const FALLBACK_SLA_RULES: SlaRule[] = [
   {
     priority: "critical",
@@ -161,10 +157,6 @@ export function buildSlaRulesMap(rules: SlaRule[]): Record<IssuePriority, SlaRul
   return map;
 }
 
-/**
- * Computes SLA status, remaining/elapsed time, and progress percentage
- * using configured `public.sla_rules` and UTC timestamps.
- */
 export function computeIssueSla(
   issue: SlaIssueInput,
   rulesMap: Record<IssuePriority, SlaRule>,

@@ -106,7 +106,6 @@ export function Bhopal3DCity({ compact = false }: { compact?: boolean }) {
       onMouseLeave={onLeave}
       className={cn("perspective-stage relative mx-auto w-full select-none", compact ? "max-w-md" : "max-w-xl")}
     >
-      {/* Ambient multi-layered 3D aura */}
       <div
         aria-hidden
         className="pointer-events-none absolute -inset-4 rounded-[2.5rem] bg-gradient-to-tr from-electric-500/25 via-cyber-400/20 to-neon-500/25 blur-2xl"
@@ -116,7 +115,6 @@ export function Bhopal3DCity({ compact = false }: { compact?: boolean }) {
         style={!reduce && fine ? { rotateX: springX, rotateY: springY, transformStyle: "preserve-3d" } : undefined}
         className="glass-dark relative overflow-hidden rounded-[2rem] p-5 text-[#30151B] sm:p-6"
       >
-        {/* Top live telemetry bar */}
         <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 border-b border-[rgba(180,35,60,0.16)] pb-3.5">
           <div className="flex items-center gap-2.5">
             <span className="relative flex size-2.5">
@@ -132,7 +130,6 @@ export function Bhopal3DCity({ compact = false }: { compact?: boolean }) {
           </span>
         </div>
 
-        {/* Isometric 3D Bhopal City SVG Canvas */}
         <div className="relative my-3 aspect-[5/4] w-full">
           <svg viewBox="0 0 500 390" className="h-full w-full overflow-visible" aria-label="3D model of Bhopal">
             <defs>
@@ -163,7 +160,6 @@ export function Bhopal3DCity({ compact = false }: { compact?: boolean }) {
               </radialGradient>
             </defs>
 
-            {/* Base shadow + 3D Isometric City Platform */}
             <polygon points="250,364 472,248 250,142 28,248" fill="#FFF1F3" opacity="0.65" />
             <polygon points="250,348 472,234 472,248 250,362" fill="#F5C8D0" />
             <polygon points="250,348 28,234 28,248 250,362" fill="#FDE7EB" />
@@ -175,7 +171,6 @@ export function Bhopal3DCity({ compact = false }: { compact?: boolean }) {
               strokeWidth="1.4"
             />
 
-            {/* Isometric Smart-Grid Street Lines */}
             {[0.2, 0.4, 0.6, 0.8].map((t) => {
               const x1 = 250 + (28 - 250) * t;
               const y1 = 126 + (234 - 126) * t;
@@ -193,7 +188,6 @@ export function Bhopal3DCity({ compact = false }: { compact?: boolean }) {
               );
             })}
 
-            {/* Upper Lake (Bhojtal) & Lower Lake glowing water bodies */}
             <path
               d="M78,232 C108,204 166,196 206,214 C232,226 218,256 178,268 C136,280 86,266 72,248 Z"
               fill="url(#bhojtal)"
@@ -205,7 +199,6 @@ export function Bhopal3DCity({ compact = false }: { compact?: boolean }) {
               UPPER LAKE (BHOJTAL)
             </text>
 
-            {/* VIP Road / Raja Bhoj Setu bridge arc over lake */}
             <path
               d="M118,214 Q166,192 214,220"
               fill="none"
@@ -215,7 +208,6 @@ export function Bhopal3DCity({ compact = false }: { compact?: boolean }) {
               opacity="0.85"
             />
 
-            {/* Illuminated arterial transit corridors (Link Road, Hoshangabad Rd, VIP Rd) */}
             <path
               d="M194,232 L288,192 L385,228"
               fill="none"
@@ -234,7 +226,6 @@ export function Bhopal3DCity({ compact = false }: { compact?: boolean }) {
               opacity="0.75"
             />
 
-            {/* 3D Isometric Architectural Blocks (MP Nagar, Secretariat, Arera, BHEL) */}
             {[
               { cx: 256, cy: 174, w: 18, h: 46 },
               { cx: 288, cy: 192, w: 22, h: 64 },
@@ -250,10 +241,8 @@ export function Bhopal3DCity({ compact = false }: { compact?: boolean }) {
               <IsoBuilding key={idx} cx={b.cx} cy={b.cy} w={b.w} h={b.h} />
             ))}
 
-            {/* Radar sweep halo on currently selected Bhopal docket */}
             <circle cx={activeNode.x} cy={activeNode.y - 36} r="44" fill="url(#radarGlow)" />
 
-            {/* Interactive 3D Complaint Beacons */}
             {BHOPAL_NODES.map((node, i) => {
               const isSelected = i === activeIdx;
               const beamTop = node.y - 44;
@@ -269,7 +258,6 @@ export function Bhopal3DCity({ compact = false }: { compact?: boolean }) {
                     if (e.key === "Enter" || e.key === " ") setActiveIdx(i);
                   }}
                 >
-                  {/* Ground pulse ring */}
                   <ellipse
                     cx={node.x}
                     cy={node.y}
@@ -280,7 +268,6 @@ export function Bhopal3DCity({ compact = false }: { compact?: boolean }) {
                     strokeWidth={isSelected ? 2 : 1.2}
                     opacity={isSelected ? 0.9 : 0.45}
                   />
-                  {/* Vertical light beam */}
                   <line
                     x1={node.x}
                     y1={node.y}
@@ -290,7 +277,6 @@ export function Bhopal3DCity({ compact = false }: { compact?: boolean }) {
                     strokeWidth={isSelected ? 2.4 : 1.5}
                     strokeDasharray={isSelected ? undefined : "3 3"}
                   />
-                  {/* Floating 3D beacon orb */}
                   <circle
                     cx={node.x}
                     cy={beamTop}
@@ -304,7 +290,6 @@ export function Bhopal3DCity({ compact = false }: { compact?: boolean }) {
             })}
           </svg>
 
-          {/* Floating Glassmorphic Card #1 (Top-left live sensor chip) */}
           <motion.div
             animate={reduce ? undefined : { y: [0, -7, 0] }}
             transition={{ duration: 5.2, repeat: Infinity, ease: "easeInOut" }}
@@ -320,7 +305,6 @@ export function Bhopal3DCity({ compact = false }: { compact?: boolean }) {
             </div>
           </motion.div>
 
-          {/* Floating Glassmorphic Card #2 (Bottom-right SLA badge) */}
           {!compact && (
             <motion.div
               animate={reduce ? undefined : { y: [0, 8, 0] }}
@@ -339,7 +323,6 @@ export function Bhopal3DCity({ compact = false }: { compact?: boolean }) {
           )}
         </div>
 
-        {/* Interactive Node Selector & Live Docket Preview Card */}
         <div
           style={!reduce && fine ? { transform: "translateZ(26px)" } : undefined}
           className="relative z-10 rounded-2xl bg-[rgba(220,38,60,0.07)] p-4 ring-1 ring-[rgba(180,35,60,0.16)] backdrop-blur-md"
@@ -400,7 +383,6 @@ export function Bhopal3DCity({ compact = false }: { compact?: boolean }) {
   );
 }
 
-/** Renders a single 3D isometric extruded prism building */
 function IsoBuilding({ cx, cy, w, h }: { cx: number; cy: number; w: number; h: number }) {
   const dy = w * 0.52;
   const topY = cy - h;

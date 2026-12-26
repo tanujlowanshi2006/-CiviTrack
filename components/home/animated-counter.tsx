@@ -3,11 +3,6 @@
 import { useInView, useReducedMotion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 
-/**
- * Smooth requestAnimationFrame counter that animates from 0 -> value when scrolled into view.
- * Renders the real target value immediately in SSR HTML (SEO & zero blank-number flash),
- * and respects prefers-reduced-motion.
- */
 export function AnimatedCounter({
   value,
   decimals = 0,
@@ -36,7 +31,6 @@ export function AnimatedCounter({
 
     const tick = (now: number) => {
       const elapsed = Math.min((now - start) / durationMs, 1);
-      // Ease-out cubic curve
       const eased = 1 - Math.pow(1 - elapsed, 3);
       setDisplay(value * eased);
       if (elapsed < 1) {

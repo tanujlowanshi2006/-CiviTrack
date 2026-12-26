@@ -10,7 +10,6 @@ import {
 import { useEffect, useState, type ComponentPropsWithoutRef, type MouseEvent, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
-/** Detects desktop pointer devices so low-end touch devices skip continuous 3D pointer tilt */
 function useFinePointer() {
   const [fine, setFine] = useState(false);
   useEffect(() => {
@@ -23,20 +22,10 @@ function useFinePointer() {
   return fine;
 }
 
-/**
- * Smooth page entrance wrapper.
- * Uses CSS keyframe animation (not JS-gated `opacity: 0` inline style) so prerendered HTML
- * and Next.js Partial Prefetching shells are 100% visible immediately on direct load.
- */
 export function PageTransition({ children, className }: { children: ReactNode; className?: string }) {
   return <div className={cn("animate-fade-up", className)}>{children}</div>;
 }
 
-/**
- * Scroll-triggered reveal block.
- * Starts visible on SSR (`initial={false}` fallback) and gently animates on scroll once hydrated,
- * preventing any invisible prerendered sections.
- */
 export function FadeInView({
   children,
   delay = 0,
@@ -54,10 +43,6 @@ export function FadeInView({
   );
 }
 
-/**
- * Interactive 3D Tilt + radial spotlight card.
- * Automatically disables pointer tilt on touch/mobile devices or when prefers-reduced-motion is active.
- */
 export function TiltCard({
   children,
   className,

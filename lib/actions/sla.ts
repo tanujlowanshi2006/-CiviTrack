@@ -22,9 +22,6 @@ const slaRuleSchema = z
     message: "Due-soon threshold must be smaller than resolution deadline hours.",
   });
 
-/**
- * Updates an SLA rule in `public.sla_rules` (Admin only — enforced on server & DB RLS).
- */
 export async function adminUpdateSlaRule(formData: FormData): Promise<FormState> {
   const parsed = slaRuleSchema.safeParse({
     priority: formData.get("priority"),
@@ -92,11 +89,6 @@ export async function adminUpdateSlaRule(formData: FormData): Promise<FormState>
   return { ok: true, message: `Updated ${parsed.data.priority.toUpperCase()} SLA configuration.` };
 }
 
-/**
- * Triggers the idempotent `public.admin_run_sla_check()` RPC (Admin only).
- * Checks active complaints for SLA breaches, creates deduplicated escalations,
- * logs the run in `public.sla_job_runs`, and notifies admins.
- */
 export async function adminTriggerSlaCheck(): Promise<
   FormState & {
     result?: {

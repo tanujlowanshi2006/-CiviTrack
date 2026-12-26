@@ -18,11 +18,6 @@ const officerUpdateSchema = z
     message: "Official remarks are mandatory when rejecting a complaint.",
   });
 
-/**
- * Allows an active municipal officer to update status and add remarks
- * strictly on complaints currently assigned to them (`assigned_officer_id = auth.uid()`).
- * Enforced in application code AND database RLS / triggers / RPC.
- */
 export async function officerUpdateAssignedComplaint(formData: FormData): Promise<FormState> {
   const parsed = officerUpdateSchema.safeParse({
     issueId: formData.get("issueId"),
@@ -54,7 +49,6 @@ export async function officerUpdateAssignedComplaint(formData: FormData): Promis
     return { ok: false, error: "Your session expired. Please sign in again." };
   }
 
-  // Verify active officer profile + ownership of this complaint
   const [profileRes, officerRes, issueRes] = await Promise.all([
     supabase.from("profiles").select("role").eq("id", user.id).maybeSingle(),
     supabase.from("officers").select("is_active").eq("user_id", user.id).maybeSingle(),
@@ -96,9 +90,6 @@ export async function officerUpdateAssignedComplaint(formData: FormData): Promis
   return { ok: true, message: "Complaint status updated and logged to history." };
 }
 
-/**
- * Fetches chronological status history strictly for a complaint assigned to the signed-in officer.
- */
 export async function officerGetAssignedIssueHistory(issueId: string): Promise<{
   ok: boolean;
   history: StatusHistoryEntry[];

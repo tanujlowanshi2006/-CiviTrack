@@ -54,8 +54,6 @@ export function ReportIssueForm({
   const selectedCategory = categories.find((c) => c.id === categoryId) ?? categories[0];
   const routedDept = departments.find((d) => d.id === selectedCategory?.default_department_id);
 
-  // Wrap Server Action so the selected File in React state is ALWAYS attached to FormData,
-  // even after validation retries or drag-and-drop selections where <input type="file"> resets.
   const submitWithPhoto = async (prev: FormState, formData: FormData) => {
     const existing = formData.get("photo");
     const hasValidFile = existing instanceof File && existing.size > 0;
@@ -107,12 +105,10 @@ export function ReportIssueForm({
 
   return (
     <form action={action} className="grid gap-8 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]" noValidate>
-      {/* Hidden inputs submitted to Server Action */}
       <input type="hidden" name="categoryId" value={categoryId} />
       <input type="hidden" name="lat" value={location.lat} />
       <input type="hidden" name="lng" value={location.lng} />
 
-      {/* ==================== Main form steps ==================== */}
       <div className="space-y-8">
         {!isSupabaseReady && (
           <Alert tone="warning">
@@ -132,7 +128,6 @@ export function ReportIssueForm({
 
         {state.error && <Alert tone="error">{state.error}</Alert>}
 
-        {/* Step 1: Category */}
         <section className="glass-civic rounded-3xl p-6 sm:p-8">
           <StepHeader
             step="01"
@@ -183,7 +178,6 @@ export function ReportIssueForm({
           )}
         </section>
 
-        {/* Step 2: Map Picker */}
         <section className="glass-civic rounded-3xl p-6 sm:p-8">
           <StepHeader
             step="02"
@@ -232,7 +226,6 @@ export function ReportIssueForm({
           </div>
         </section>
 
-        {/* Step 3: Details & Photo */}
         <section className="glass-civic rounded-3xl p-6 sm:p-8">
           <StepHeader
             step="03"
@@ -289,7 +282,6 @@ export function ReportIssueForm({
               )}
             </div>
 
-            {/* Photo uploader */}
             <div className="space-y-2">
               <span className="block text-sm font-semibold text-[#30151B]">Photo evidence (optional, up to 5 MB)</span>
 
@@ -365,7 +357,6 @@ export function ReportIssueForm({
         </section>
       </div>
 
-      {/* ==================== Live Ticket Preview Sidebar ==================== */}
       <aside className="space-y-5 lg:sticky lg:top-24 lg:self-start">
         <div className="glass-dark overflow-hidden rounded-3xl text-[#30151B]">
           <div className="tricolor h-1" />

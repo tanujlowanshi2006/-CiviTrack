@@ -31,9 +31,6 @@ function friendlyAuthError(message: string) {
   return message || "Something went wrong. Please try again.";
 }
 
-/* ------------------------------------------------------------------ */
-/* Sign in                                                             */
-/* ------------------------------------------------------------------ */
 const signInSchema = z.object({
   email: z.email("Enter a valid email address").trim().toLowerCase(),
   password: z.string().min(1, "Enter your password"),
@@ -53,9 +50,6 @@ export async function signIn(_prev: FormState, formData: FormData): Promise<Form
   redirect(safeNext(String(formData.get("next") ?? "")));
 }
 
-/* ------------------------------------------------------------------ */
-/* Sign up                                                             */
-/* ------------------------------------------------------------------ */
 const signUpSchema = z
   .object({
     fullName: z.string().trim().min(2, "Enter your full name").max(60, "Name is too long"),
@@ -98,7 +92,6 @@ export async function signUp(
   });
   if (error) return { error: friendlyAuthError(error.message), values };
 
-  // Supabase returns an empty identities array when the email is already registered
   if (data.user && data.user.identities?.length === 0) {
     return { error: "An account with this email already exists. Try signing in instead.", values };
   }
@@ -115,9 +108,6 @@ export async function signUp(
   };
 }
 
-/* ------------------------------------------------------------------ */
-/* Forgot / reset password                                             */
-/* ------------------------------------------------------------------ */
 const emailOnly = z.object({ email: z.email("Enter a valid email address").trim().toLowerCase() });
 
 export async function requestPasswordReset(_prev: FormState, formData: FormData): Promise<FormState> {
@@ -131,7 +121,6 @@ export async function requestPasswordReset(_prev: FormState, formData: FormData)
   });
   if (error) return { error: friendlyAuthError(error.message) };
 
-  // Same response whether or not the account exists (avoids leaking registered emails)
   return { ok: true, message: `If an account exists for ${parsed.data.email}, a reset link is on its way.` };
 }
 
@@ -167,9 +156,6 @@ export async function updatePassword(_prev: FormState, formData: FormData): Prom
   redirect("/me?notice=password-updated");
 }
 
-/* ------------------------------------------------------------------ */
-/* Sign out                                                            */
-/* ------------------------------------------------------------------ */
 export async function signOut() {
   if (isSupabaseConfigured) {
     const supabase = await createClient();

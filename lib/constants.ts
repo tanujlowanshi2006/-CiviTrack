@@ -16,14 +16,12 @@ import {
 } from "lucide-react";
 import type { Category, IssuePriority, IssueStatus, WardPriorityLevel } from "./types";
 
-/* ---------------- Map ---------------- */
 export const BHOPAL_CENTER: [number, number] = [
   Number(process.env.NEXT_PUBLIC_MAP_CENTER_LAT ?? 23.2599),
   Number(process.env.NEXT_PUBLIC_MAP_CENTER_LNG ?? 77.4126),
 ];
 export const DEFAULT_ZOOM = Number(process.env.NEXT_PUBLIC_MAP_ZOOM ?? 12);
 
-/** Rough bounding box of Bhopal municipal area (used for validation + map bounds) */
 export const BHOPAL_BOUNDS = {
   south: 23.05,
   north: 23.45,
@@ -53,7 +51,6 @@ export const POPULAR_LOCALITIES: { name: string; lat: number; lng: number }[] = 
   { name: "Hoshangabad Rd", lat: 23.175, lng: 77.47 },
 ];
 
-/* ---------------- Status ---------------- */
 export const STATUS_FLOW: IssueStatus[] = ["reported", "acknowledged", "in_progress", "resolved"];
 
 export const STATUS_META: Record<
@@ -109,10 +106,6 @@ export const PRIORITY_META: Record<IssuePriority, { label: string; className: st
   critical: { label: "Critical", className: "text-[#B4233C]" },
 };
 
-/**
- * Ward Priority System based strictly on pending (`reported + acknowledged`) count.
- * Resolved and rejected complaints never increase pending priority.
- */
 export function getWardPriority(pendingCount: number): WardPriorityLevel {
   if (pendingCount >= 10) return "critical";
   if (pendingCount >= 5) return "high";
@@ -184,7 +177,6 @@ export function normalizeWardDisplayName(raw: string | null | undefined): string
   return cleaned || "Unspecified Locality";
 }
 
-/* ---------------- Categories ---------------- */
 export const CATEGORY_ICONS: Record<string, LucideIcon> = {
   pothole: Construction,
   garbage: Trash2,
@@ -207,7 +199,6 @@ export const CATEGORY_HINTS: Record<string, string> = {
   other: "Anything else that needs civic attention",
 };
 
-/** Mirrors supabase/migrations/0002_lookup_data.sql, used when Supabase isn't connected yet. */
 export const FALLBACK_CATEGORIES: Category[] = [
   { id: 1, name: "Pothole / Road Damage", slug: "pothole", icon: "construction", color: "#f97316", default_department_id: 1 },
   { id: 2, name: "Garbage / Waste", slug: "garbage", icon: "trash-2", color: "#84cc16", default_department_id: 2 },

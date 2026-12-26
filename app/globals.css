@@ -1,18 +1,6 @@
 @import "tailwindcss";
 
-/* ------------------------------------------------------------------
-   CiviTrack Unified Light Red Glassmorphism Design System
-   Main bg:        #FFF7F7   | Secondary bg:   #FFF1F3
-   Glass card:     rgba(255,255,255,0.72)
-   Red glass tint: rgba(220,38,60,0.07)
-   Elevated:       #FFFFFF
-   Primary red:    #B4233C   | Deep red:       #7F1D2D
-   Accent red:     #E85D75   | Soft red:       #F5C8D0
-   Main text:      #30151B   | Secondary text: #765B62
-   Border:         rgba(180,35,60,0.16)
-------------------------------------------------------------------- */
 @theme {
-  /* Core Surfaces & Text */
   --color-void: #FFF7F7;
   --color-navy: #FFF7F7;
   --color-surface: #FFFFFF;
@@ -24,7 +12,6 @@
   --color-paper: #FFF1F3;
   --color-paper-2: #FDE7EB;
 
-  /* Brand Red Scale */
   --color-brand-50: #FFF7F7;
   --color-brand-100: #FFF1F3;
   --color-brand-200: #F5C8D0;
@@ -32,7 +19,6 @@
   --color-brand-600: #B4233C;
   --color-brand-800: #7F1D2D;
 
-  /* Neutral Burgundy-Tinted Ink Scale */
   --color-ink-50: #FFF7F7;
   --color-ink-100: #FFF1F3;
   --color-ink-200: #F5C8D0;
@@ -45,7 +31,6 @@
   --color-ink-900: #30151B;
   --color-ink-950: #220D12;
 
-  /* Remapped Accent Scales -> Unified Light Red Palette */
   --color-electric-50: #FFF1F3;
   --color-electric-100: #FDE2E7;
   --color-electric-200: #F5C8D0;
@@ -223,7 +208,6 @@
 }
 
 @layer utilities {
-  /* Subtle architectural spatial grids */
   .bg-grid,
   .bg-grid-dark {
     background-image:
@@ -238,12 +222,10 @@
     mask-image: radial-gradient(ellipse at center, black 42%, transparent 78%);
   }
 
-  /* Refined crimson accent hairline */
   .tricolor {
     background: linear-gradient(90deg, #7F1D2D 0%, #B4233C 38%, #E85D75 76%, #F5C8D0 100%);
   }
 
-  /* Reusable Light Red Glassmorphism Surfaces */
   .glass-civic {
     background: rgba(255, 255, 255, 0.72);
     backdrop-filter: blur(14px) saturate(140%);
@@ -274,7 +256,6 @@
     border: 1px solid rgba(180, 35, 60, 0.16);
     color: #30151B;
   }
-  /* Elevated frosted rose-tinted hero card (replaces legacy dark hero glass) */
   .glass-dark {
     background: linear-gradient(135deg, rgba(255, 255, 255, 0.88) 0%, rgba(255, 241, 243, 0.80) 58%, rgba(245, 200, 208, 0.34) 100%);
     backdrop-filter: blur(16px) saturate(145%);
@@ -291,7 +272,6 @@
     }
   }
 
-  /* Gradient headline utilities (WCAG-readable on light surfaces) */
   .text-gradient-civic,
   .text-gradient-cyber {
     background: linear-gradient(125deg, #7F1D2D 0%, #B4233C 52%, #E85D75 100%);
@@ -300,7 +280,6 @@
     color: transparent;
   }
 
-  /* 3D perspective helpers */
   .perspective-stage {
     perspective: 1200px;
   }
@@ -332,7 +311,6 @@
   .delay-5 { animation-delay: 400ms; }
 }
 
-/* ---------- Leaflet light-red glassmorphism tweaks ---------- */
 .leaflet-container {
   font-family: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
   background: #FFF1F3;

@@ -94,7 +94,6 @@ export function NotificationsCenterClient({
         </Alert>
       )}
 
-      {/* Top Hero Header */}
       <div className="glass-dark relative overflow-hidden rounded-3xl p-6 text-[#30151B] sm:p-8">
         <div className="bg-grid-dark pointer-events-none absolute inset-0 opacity-65" />
         <div className="pointer-events-none absolute -top-24 right-12 size-64 rounded-full bg-electric-500/25 blur-3xl" />
@@ -129,7 +128,6 @@ export function NotificationsCenterClient({
         </div>
       </div>
 
-      {/* Filter Bar */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="inline-flex rounded-2xl bg-white/75 p-1 ring-1 ring-[rgba(180,35,60,0.16)] backdrop-blur-md">
           <button
@@ -159,7 +157,6 @@ export function NotificationsCenterClient({
         </div>
       </div>
 
-      {/* List */}
       {visible.length === 0 ? (
         <div className="glass-civic flex flex-col items-center justify-center rounded-3xl px-6 py-16 text-center">
           <span className="grid size-14 place-items-center rounded-2xl bg-[rgba(220,38,60,0.10)] text-[#B4233C] ring-1 ring-[#B4233C]/30">

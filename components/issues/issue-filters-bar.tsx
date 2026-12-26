@@ -109,7 +109,6 @@ export function IssueFiltersBar({ categories }: { categories: Category[] }) {
         </div>
       </div>
 
-      {/* Status pill bar */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-1.5">
           <span className="mr-1 inline-flex items-center gap-1 text-xs font-semibold text-[#765B62]">

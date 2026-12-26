@@ -109,7 +109,6 @@ export function HeroCityShowcase() {
     return () => clearInterval(timer);
   }, [reduce]);
 
-  // Pointer-driven camera parallax on desktop
   const ptrX = useMotionValue(0);
   const ptrY = useMotionValue(0);
   const camX = useSpring(ptrX, { stiffness: 120, damping: 22, mass: 0.6 });
@@ -119,7 +118,6 @@ export function HeroCityShowcase() {
   const tiltY = useTransform(camX, [-0.5, 0.5], [-11, 11]);
   const cardShiftX = useTransform(camX, [-0.5, 0.5], [-10, 10]);
 
-  // Scroll-linked multi-speed parallax (useScroll + useTransform)
   const { scrollYProgress } = useScroll({
     target: stageRef,
     offset: ["start start", "end start"],
@@ -161,14 +159,12 @@ export function HeroCityShowcase() {
       onMouseLeave={handlePointerLeave}
       className="perspective-stage relative mx-auto w-full max-w-[36rem] select-none lg:max-w-none"
     >
-      {/* Multi-layered smart-city radial glow with scroll breathing */}
       <motion.div
         aria-hidden
         style={enableScrollMotion ? { scale: auraScale } : undefined}
         className="pointer-events-none absolute -inset-3 rounded-[2.25rem] bg-gradient-to-tr from-electric-500/30 via-cyber-400/20 to-neon-500/30 opacity-85 blur-2xl sm:-inset-5"
       />
 
-      {/* Ambient floating light particles */}
       {enableScrollMotion &&
         AMBIENT_PARTICLES.map((p, idx) => (
           <motion.span
@@ -181,7 +177,6 @@ export function HeroCityShowcase() {
           />
         ))}
 
-      {/* Main 3D Smart-City Stage Card */}
       <motion.div
         style={
           enable3D
@@ -192,7 +187,6 @@ export function HeroCityShowcase() {
         }
         className="glass-dark relative overflow-hidden rounded-[1.75rem] p-3.5 text-[#30151B] ring-1 ring-[rgba(180,35,60,0.16)] sm:rounded-[2rem] sm:p-5"
       >
-        {/* Top live command telemetry strip */}
         <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 border-b border-[rgba(180,35,60,0.16)] pb-3">
           <div className="flex min-w-0 items-center gap-2">
             <span className="relative flex size-2.5 shrink-0">
@@ -208,7 +202,6 @@ export function HeroCityShowcase() {
           </span>
         </div>
 
-        {/* 3D Isometric City Illustration Stage */}
         <div className="relative my-2 aspect-[16/12] w-full sm:my-3">
           <svg
             viewBox="0 0 560 410"
@@ -250,14 +243,11 @@ export function HeroCityShowcase() {
               </radialGradient>
             </defs>
 
-            {/* Ambient drop shadow beneath floating city platform */}
             <polygon points="280,392 532,262 280,144 28,262" fill="#FFF1F3" opacity="0.72" />
 
-            {/* Extruded 3D City Platform Rim */}
             <polygon points="280,372 532,246 532,262 280,388" fill="#F5C8D0" />
             <polygon points="280,372 28,246 28,262 280,388" fill="#FDE7EB" />
 
-            {/* Top Surface of Bhopal Isometric Deck */}
             <polygon
               points="280,122 532,246 280,372 28,246"
               fill="url(#heroSlabTop)"
@@ -266,7 +256,6 @@ export function HeroCityShowcase() {
               strokeWidth="1.5"
             />
 
-            {/* Smart-City Isometric Road & Parcel Mesh */}
             {[0.18, 0.36, 0.54, 0.72, 0.86].map((t) => {
               const x1 = 280 + (28 - 280) * t;
               const y1 = 122 + (246 - 122) * t;
@@ -284,7 +273,6 @@ export function HeroCityShowcase() {
               );
             })}
 
-            {/* Upper Lake (Bhojtal) & Green Van Vihar Shore */}
             <path
               d="M78,244 C112,212 178,202 224,222 C252,235 238,270 192,284 C144,298 90,282 72,262 Z"
               fill="url(#heroLake)"
@@ -297,7 +285,6 @@ export function HeroCityShowcase() {
               BHOJTAL · UPPER LAKE
             </text>
 
-            {/* Raja Bhoj Setu / VIP Road Illuminated Suspension Arc */}
             <path
               d="M116,224 Q172,196 226,228"
               fill="none"
@@ -307,7 +294,6 @@ export function HeroCityShowcase() {
               opacity="0.9"
             />
 
-            {/* Glowing Smart-City Arterial Transit Corridors */}
             <path
               id="routeMain"
               d="M126,226 C168,242 184,254 204,254 C246,254 276,214 312,196 C352,176 410,198 456,232"
@@ -327,7 +313,6 @@ export function HeroCityShowcase() {
               opacity="0.82"
             />
 
-            {/* Animated Telemetry Pulses Travelling Along Bhopal Routes */}
             {enableScrollMotion && (
               <>
                 <motion.circle
@@ -359,7 +344,6 @@ export function HeroCityShowcase() {
               </>
             )}
 
-            {/* 3D Isometric Bhopal Skyline */}
             {[
               { cx: 274, cy: 170, w: 18, h: 52, windows: true },
               { cx: 312, cy: 196, w: 23, h: 78, windows: true },
@@ -377,10 +361,8 @@ export function HeroCityShowcase() {
               <SmartTower key={idx} cx={b.cx} cy={b.cy} w={b.w} h={b.h} windows={b.windows} />
             ))}
 
-            {/* Active Spotlight Halo */}
             <circle cx={activeNode.x} cy={activeNode.y - 54} r="52" fill="url(#beaconAura)" />
 
-            {/* Interactive Animated 3D Location Pins */}
             {CITY_NODES.map((node, idx) => {
               const isSelected = idx === activeIdx;
               const pinY = node.y - (isSelected ? 58 : 44);
@@ -434,7 +416,6 @@ export function HeroCityShowcase() {
             })}
           </svg>
 
-          {/* Floating Complaint Card A — Faster Scroll Parallax Layer (-46px on scroll) */}
           <motion.div
             style={
               enable3D
@@ -463,7 +444,6 @@ export function HeroCityShowcase() {
             </motion.div>
           </motion.div>
 
-          {/* Floating Complaint Card B — Medium Counter-Phase Scroll Parallax Layer (-22px on scroll) */}
           <motion.div
             style={
               enable3D
@@ -490,7 +470,6 @@ export function HeroCityShowcase() {
           </motion.div>
         </div>
 
-        {/* Interactive Live Docket Inspector Dock with smooth entrance/exit transition */}
         <div
           style={enable3D ? { transform: "translateZ(24px)" } : undefined}
           className="relative z-10 rounded-2xl bg-[rgba(220,38,60,0.07)] p-3.5 ring-1 ring-[rgba(180,35,60,0.16)] backdrop-blur-md sm:p-4"
@@ -564,7 +543,6 @@ export function HeroCityShowcase() {
         </div>
       </motion.div>
 
-      {/* Mobile-friendly floating status pills strip (<640px) */}
       <div className="mt-3 grid grid-cols-2 gap-2 sm:hidden">
         <div className="flex items-center gap-2 rounded-2xl bg-[rgba(220,38,60,0.07)] px-3 py-2.5 ring-1 ring-[rgba(180,35,60,0.16)]">
           <Sparkles className="size-4 shrink-0 text-[#B4233C]" />

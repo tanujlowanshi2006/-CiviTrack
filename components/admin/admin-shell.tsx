@@ -41,7 +41,6 @@ async function AdminAuthSlot() {
 export function AdminShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-dvh flex-col bg-[#FFF7F7] text-[#30151B]">
-      {/* Top command bar */}
       <header className="sticky top-0 z-[1000] border-b border-[rgba(180,35,60,0.16)] bg-white/86 text-[#30151B] shadow-[0_10px_28px_-14px_rgba(127,29,45,0.14)] backdrop-blur-xl">
         <div className="tricolor h-[3px]" />
         <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:px-6 lg:px-8">

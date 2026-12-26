@@ -56,7 +56,6 @@ async function CitizenDashboardContent({
         </Alert>
       )}
 
-      {/* Glassmorphic Citizen Command Banner */}
       <div className="glass-dark relative overflow-hidden rounded-3xl p-6 text-[#30151B] sm:p-8">
         <div className="bg-grid-dark pointer-events-none absolute inset-0 opacity-65" />
         <div className="pointer-events-none absolute -top-24 right-12 size-72 rounded-full bg-electric-500/25 blur-3xl" />
@@ -92,7 +91,6 @@ async function CitizenDashboardContent({
           </div>
         </div>
 
-        {/* 3D Stat tiles */}
         <dl className="relative mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
           <StatTile icon={FileText} label="Total filed" value={allReports.length} />
           <StatTile icon={Clock} label="Open tickets" value={openCount} accent="text-[#B4233C]" />
@@ -101,7 +99,6 @@ async function CitizenDashboardContent({
         </dl>
       </div>
 
-      {/* Filter tabs + list */}
       <div className="space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="font-display text-2xl font-bold text-[#30151B]">Your civic dockets</h2>

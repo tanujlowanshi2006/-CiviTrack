@@ -214,7 +214,6 @@ async function RecentCivicFeed() {
                   From MP Nagar, New Market and Arera Colony to Kolar Road, Indrapuri, BHEL and Bairagarh — every docket is privacy-protected and visible strictly to its reporter, assigned officer, and BMC administrators.
                 </p>
 
-                {/* Quick ward jump pills */}
                 <div className="flex flex-wrap gap-1.5 pt-1">
                   {POPULAR_LOCALITIES.slice(0, 6).map((loc) => (
                     <Link
@@ -285,9 +284,7 @@ async function RecentCivicFeed() {
 export default function HomePage() {
   return (
     <PageTransition>
-      {/* ==================== 1. Premium Cinematic 3D Smart-City Hero ==================== */}
       <section className="relative overflow-hidden border-b border-[rgba(180,35,60,0.16)] bg-[#FFF7F7] text-[#30151B]">
-        {/* Representative night smart-city skyline backdrop */}
         <Image
           src="/images/civictrack/hero/hero-smart-city-skyline.webp"
           alt="Illuminated modern smart-city skyline at night"
@@ -299,11 +296,9 @@ export default function HomePage() {
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#FFF7F7]/95 via-[#FFF7F7]/85 to-[#FFF7F7]/70" />
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#FFF7F7] via-transparent to-[#FFF7F7]/60" />
 
-        {/* Scroll-linked parallax grid & shifting aurora gradients */}
         <HeroParallaxBackdrop />
 
         <div className="relative mx-auto grid max-w-7xl items-center gap-8 px-4 pt-8 pb-16 sm:gap-10 sm:px-6 sm:pt-12 sm:pb-24 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-12 lg:px-8 lg:pt-16 lg:pb-28">
-          {/* Left Hero Copy & Staggered Load Entrance */}
           <div className="min-w-0 space-y-5 sm:space-y-6">
             <HeroEntrance>
               <div className="inline-flex max-w-full items-center gap-2 rounded-full bg-white/75 px-3 py-1.5 text-[11px] font-semibold text-[#B4233C] ring-1 ring-[#B4233C]/30 backdrop-blur-md sm:px-3.5 sm:text-xs">
@@ -325,7 +320,6 @@ export default function HomePage() {
               </p>
             </HeroEntrance>
 
-            {/* Touch-friendly full-width CTAs on mobile, inline on sm+ */}
             <HeroEntrance delayClass="delay-3">
               <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:flex-wrap sm:items-center">
                 <ButtonLink href="/issues/new" variant="accent" size="lg" className="w-full sm:w-auto">
@@ -339,7 +333,6 @@ export default function HomePage() {
               </div>
             </HeroEntrance>
 
-            {/* Trust & Architecture Badges + Smooth Section Anchor Links */}
             <HeroEntrance delayClass="delay-4" className="space-y-3 pt-1">
               <div className="grid grid-cols-1 gap-2.5 text-xs font-medium text-[#30151B] sm:grid-cols-3">
                 <div className="glass-civic-subtle flex items-center gap-2.5 rounded-xl px-3.5 py-2.5">
@@ -356,7 +349,6 @@ export default function HomePage() {
                 </div>
               </div>
 
-              {/* Smooth scroll quick-jump anchors */}
               <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 pt-1 text-xs font-semibold text-[#765B62]">
                 <a
                   href="#how-it-works"
@@ -376,14 +368,12 @@ export default function HomePage() {
             </HeroEntrance>
           </div>
 
-          {/* Right 3D Animated Bhopal City Stage with multi-speed scroll parallax */}
           <HeroEntrance delayClass="delay-2" className="min-w-0">
             <HeroCityShowcase />
           </HeroEntrance>
         </div>
       </section>
 
-      {/* ==================== 2. Animated Live Telemetry Stats ==================== */}
       <section
         id="stats"
         aria-label="Bhopal civic statistics"
@@ -402,7 +392,6 @@ export default function HomePage() {
         </Suspense>
       </section>
 
-      {/* ==================== 3. Progressive Timeline: How CiviTrack Works ==================== */}
       <section
         id="how-it-works"
         className="relative mx-auto mt-16 max-w-7xl scroll-mt-24 px-4 sm:mt-24 sm:px-6 lg:px-8"
@@ -467,7 +456,6 @@ export default function HomePage() {
         </WorkflowScrollTimeline>
       </section>
 
-      {/* ==================== 4. Staggered Visual Department Category Launcher ==================== */}
       <section
         id="categories"
         className="relative mx-auto mt-16 max-w-7xl scroll-mt-24 px-4 sm:mt-24 sm:px-6 lg:px-8"
@@ -535,7 +523,6 @@ export default function HomePage() {
         </StaggerGroup>
       </section>
 
-      {/* ==================== 5. Live Map + Authorized Recent Reports ==================== */}
       <section
         id="live-ledger"
         className="mx-auto mt-16 max-w-7xl scroll-mt-24 px-4 sm:mt-24 sm:px-6 lg:px-8"
@@ -557,7 +544,6 @@ export default function HomePage() {
         </Suspense>
       </section>
 
-      {/* ==================== 6. Parallax Smart-City Citizen CTA Banner ==================== */}
       <section className="mx-auto mt-16 max-w-7xl px-4 sm:mt-24 sm:px-6 lg:px-8">
         <ParallaxShift offset={18}>
           <ScrollReveal direction="scale">

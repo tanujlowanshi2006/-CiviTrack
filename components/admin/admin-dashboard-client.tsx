@@ -75,7 +75,6 @@ export function AdminDashboardClient({
   defaultTab = "overview",
   initialFilters,
 }: AdminDashboardClientProps) {
-  // Local state mirrors server issues so both live DB updates and demo updates reflect immediately across KPIs, charts, map and table
   const [issues, setIssues] = useState<IssueWithRelations[]>(initialIssues);
   const [prevInitial, setPrevInitial] = useState<IssueWithRelations[]>(initialIssues);
   if (initialIssues !== prevInitial) {
@@ -85,7 +84,6 @@ export function AdminDashboardClient({
 
   const [tab, setTab] = useState<"overview" | "complaints">(defaultTab);
 
-  // Filters
   const [q, setQ] = useState(initialFilters?.q ?? "");
   const [statusFilter, setStatusFilter] = useState<string>(initialFilters?.status ?? "all");
   const [priorityFilter, setPriorityFilter] = useState<string>(initialFilters?.priority ?? "all");
@@ -94,7 +92,6 @@ export function AdminDashboardClient({
   const [wardFilter, setWardFilter] = useState<string>(initialFilters?.ward ?? "all");
   const [sortBy, setSortBy] = useState<"newest" | "priority" | "upvotes">("newest");
 
-  // Map & Drawer selection
   const [selectedMapId, setSelectedMapId] = useState<string | null>(initialIssues[0]?.id ?? null);
   const [editingIssueId, setEditingIssueId] = useState<string | null>(null);
   const [banner, setBanner] = useState<{ tone: "success" | "error" | "info"; text: string } | null>(null);
@@ -104,7 +101,6 @@ export function AdminDashboardClient({
     [issues, editingIssueId],
   );
 
-  // Available wards derived dynamically from dataset + popular Bhopal localities
   const localityOptions = useMemo(() => {
     const set = new Set<string>(POPULAR_LOCALITIES.map((l) => l.name));
     for (const item of issues) {
@@ -113,7 +109,6 @@ export function AdminDashboardClient({
     return Array.from(set).sort((a, b) => a.localeCompare(b));
   }, [issues]);
 
-  // Filtered complaints shared across the Bhopal map and management table
   const filteredIssues = useMemo(() => {
     const prioWeight: Record<IssuePriority, number> = { critical: 4, high: 3, medium: 2, low: 1 };
     const list = issues.filter((i) => {
@@ -143,7 +138,6 @@ export function AdminDashboardClient({
     return list;
   }, [issues, statusFilter, priorityFilter, categoryFilter, deptFilter, wardFilter, q, sortBy]);
 
-  // Computed analytics from the live complaints state
   const analytics = useMemo(() => {
     const total = issues.length;
     const byStatus: Record<IssueStatus, number> = {
@@ -166,7 +160,6 @@ export function AdminDashboardClient({
     const open = byStatus.reported + byStatus.acknowledged + byStatus.in_progress;
     const resolutionRate = total > 0 ? Math.round((byStatus.resolved / total) * 100) : 0;
 
-    // Department workload
     const deptStats = departments.map((d) => {
       const assigned = issues.filter((i) => i.department_id === d.id);
       const deptOpen = assigned.filter((i) => i.status !== "resolved" && i.status !== "rejected").length;
@@ -174,7 +167,6 @@ export function AdminDashboardClient({
       return { dept: d, total: assigned.length, open: deptOpen, resolved: deptResolved };
     });
 
-    // Category distribution
     const catStats = categories
       .map((c) => ({
         category: c,
@@ -183,7 +175,6 @@ export function AdminDashboardClient({
       .filter((c) => c.count > 0)
       .sort((a, b) => b.count - a.count);
 
-    // Top Bhopal wards
     const wardMap = new Map<string, { total: number; open: number }>();
     for (const item of issues) {
       const w = item.ward || "Unspecified Ward";
@@ -272,7 +263,6 @@ export function AdminDashboardClient({
 
   return (
     <PageTransition className="mx-auto max-w-7xl space-y-8 px-4 py-8 sm:px-6 lg:px-8">
-      {/* ==================== Page Header + Mode Switcher ==================== */}
       <div className="glass-dark relative overflow-hidden rounded-3xl p-6 text-[#30151B] sm:p-8">
         <div className="bg-grid-dark pointer-events-none absolute inset-0 opacity-65" />
         <div className="pointer-events-none absolute -top-24 right-16 size-72 rounded-full bg-electric-500/25 blur-3xl" />
@@ -304,7 +294,6 @@ export function AdminDashboardClient({
             </p>
           </div>
 
-          {/* View switcher pills */}
           <div className="flex flex-wrap items-center gap-2">
             <div className="inline-flex rounded-2xl bg-[rgba(220,38,60,0.07)] p-1.5 ring-1 ring-[rgba(180,35,60,0.16)] backdrop-blur-md">
               <button
@@ -366,7 +355,6 @@ export function AdminDashboardClient({
         </div>
       )}
 
-      {/* ==================== KPI Summary Cards ==================== */}
       <section aria-label="Key municipal indicators" className="grid grid-cols-2 gap-4 lg:grid-cols-5">
         <KpiCard
           label="Total dockets"
@@ -425,12 +413,9 @@ export function AdminDashboardClient({
         />
       </section>
 
-      {/* ==================== OVERVIEW TAB (Charts + Live Bhopal Map) ==================== */}
       {tab === "overview" && (
         <div className="space-y-8">
-          {/* Status Pipeline Breakdown + Department Workload */}
           <div className="grid gap-6 lg:grid-cols-[1fr_1.25fr]">
-            {/* Pipeline breakdown */}
             <section className="glass-civic flex flex-col justify-between rounded-3xl p-6 sm:p-7">
               <div>
                 <div className="flex items-center justify-between">
@@ -439,7 +424,6 @@ export function AdminDashboardClient({
                 </div>
                 <p className="mt-1 text-xs text-[#765B62]">Click any stage to filter the complaint management queue.</p>
 
-                {/* Stacked bar */}
                 <div className="mt-5 flex h-3.5 w-full overflow-hidden rounded-full bg-[#FFF1F3]">
                   {ALL_STATUSES.map((st) => {
                     const count = analytics.byStatus[st];
@@ -506,7 +490,6 @@ export function AdminDashboardClient({
               </div>
             </section>
 
-            {/* BMC Department Workload Chart */}
             <section className="glass-civic rounded-3xl p-6 sm:p-7">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
@@ -568,7 +551,6 @@ export function AdminDashboardClient({
             </section>
           </div>
 
-          {/* Category & Locality Distribution */}
           <div className="grid gap-6 md:grid-cols-2">
             <section className="glass-civic rounded-3xl p-6 sm:p-7">
               <h2 className="font-display text-lg font-bold text-[#30151B]">Complaints by civic category</h2>
@@ -637,7 +619,6 @@ export function AdminDashboardClient({
             </section>
           </div>
 
-          {/* Interactive Bhopal Municipal Map */}
           <section className="glass-civic overflow-hidden rounded-3xl">
             <div className="flex flex-col justify-between gap-3 border-b border-[rgba(180,35,60,0.16)] p-6 sm:flex-row sm:items-center">
               <div>
@@ -678,7 +659,6 @@ export function AdminDashboardClient({
                 />
               </div>
 
-              {/* Quick map inspector */}
               <div className="flex max-h-[32rem] flex-col divide-y divide-[rgba(180,35,60,0.16)] overflow-y-auto border-t border-[rgba(180,35,60,0.16)] lg:border-t-0 lg:border-l">
                 {filteredIssues.slice(0, 12).map((item) => {
                   const active = item.id === selectedMapId;
@@ -718,7 +698,6 @@ export function AdminDashboardClient({
         </div>
       )}
 
-      {/* ==================== COMPLAINTS MANAGEMENT QUEUE ==================== */}
       <section aria-label="Citizen complaint management" className="space-y-5">
         {tab === "overview" && (
           <div className="flex items-center justify-between pt-2">
@@ -731,7 +710,6 @@ export function AdminDashboardClient({
           </div>
         )}
 
-        {/* Filter bar */}
         <div className="glass-civic space-y-4 rounded-3xl p-5">
           <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-[1.5fr_repeat(4,minmax(0,1fr))]">
             <div className="relative md:col-span-2 lg:col-span-1">
@@ -850,7 +828,6 @@ export function AdminDashboardClient({
           </div>
         </div>
 
-        {/* Desktop Management Table */}
         {filteredIssues.length === 0 ? (
           <div className="rounded-3xl bg-white/75 p-14 text-center shadow-soft ring-1 ring-[rgba(180,35,60,0.16)]">
             <p className="font-display text-lg font-bold text-[#30151B]">No complaints match your current filters</p>
@@ -892,7 +869,6 @@ export function AdminDashboardClient({
               </div>
             </div>
 
-            {/* Tablet & Mobile Cards */}
             <div className="grid gap-4 lg:hidden">
               {filteredIssues.map((issue) => (
                 <div
@@ -945,7 +921,6 @@ export function AdminDashboardClient({
         )}
       </section>
 
-      {/* ==================== Slide-over Dossier & Action Drawer ==================== */}
       {editingIssue && (
         <ComplaintActionDrawer
           key={`${editingIssue.id}-${editingIssue.updated_at}`}
@@ -968,10 +943,6 @@ export function AdminDashboardClient({
     </PageTransition>
   );
 }
-
-/* -------------------------------------------------------------------------- */
-/* Subcomponents                                                              */
-/* -------------------------------------------------------------------------- */
 
 function KpiCard({
   label,
@@ -1327,7 +1298,6 @@ function ComplaintActionDrawer({
         <form onSubmit={handleSubmit} className="flex-1 space-y-6 overflow-y-auto p-6">
           {err && <Alert tone="error">{err}</Alert>}
 
-          {/* Complaint summary + mini map */}
           <div className="space-y-3 rounded-2xl bg-white/75 p-5 shadow-soft ring-1 ring-[rgba(180,35,60,0.16)]">
             <p className="text-xs font-bold tracking-wider text-amber-800 uppercase">
               {issue.category?.name ?? "Civic Issue"}
@@ -1364,7 +1334,6 @@ function ComplaintActionDrawer({
             </div>
           </div>
 
-          {/* Controls */}
           <div className="space-y-4 rounded-2xl bg-white/75 p-5 shadow-soft ring-1 ring-[rgba(180,35,60,0.16)]">
             <div>
               <label className="block text-sm font-semibold text-[#30151B]">Update complaint status</label>
@@ -1423,7 +1392,6 @@ function ComplaintActionDrawer({
                   onChange={(e) => {
                     const nextDept = e.target.value;
                     setDeptId(nextDept);
-                    // Clear officer if department becomes Unassigned or no longer matches officer's department
                     if (
                       officerId !== "none" &&
                       (nextDept === "none" ||
@@ -1459,7 +1427,6 @@ function ComplaintActionDrawer({
                 onChange={(e) => {
                   const nextOfficerId = e.target.value;
                   setOfficerId(nextOfficerId);
-                  // Auto-align complaint department to the selected officer's department
                   if (nextOfficerId !== "none") {
                     const chosen = officers.find((o) => o.user_id === nextOfficerId);
                     if (chosen) setDeptId(String(chosen.department_id));
@@ -1530,7 +1497,6 @@ function ComplaintActionDrawer({
             </p>
           )}
 
-          {/* Complete Chronological Status History inside Admin Drawer */}
           {history === null ? (
             <div className="skeleton h-36 rounded-2xl" />
           ) : (

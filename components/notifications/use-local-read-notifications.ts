@@ -37,11 +37,6 @@ function parseReadIds(raw: string): Set<string> {
   }
 }
 
-/**
- * Hydration-safe localStorage read-ID set used only in fallback mode
- * (before `supabase/migrations/0003_notifications.sql` has been applied).
- * Syncs automatically across NotificationBell and /notifications in the same tab.
- */
 export function useLocalReadNotificationIds(enabled: boolean): Set<string> {
   const raw = useSyncExternalStore(
     subscribe,
@@ -59,6 +54,5 @@ export function addLocalReadNotificationIds(ids: string[]) {
     window.localStorage.setItem(FALLBACK_STORAGE_KEY, JSON.stringify(Array.from(set).slice(-200)));
     window.dispatchEvent(new Event(SYNC_EVENT));
   } catch {
-    // Ignore storage quota or private-mode errors
   }
 }

@@ -33,7 +33,6 @@ export function NotificationBell({
     setOptimisticItems(initialNotifications);
   }
 
-  // When running in fallback mode (before 0003_notifications.sql is applied), overlay local read IDs
   const localReadIds = useLocalReadNotificationIds(!usesDedicatedTable);
   const items = useMemo(
     () =>
@@ -124,7 +123,6 @@ export function NotificationBell({
         >
           <div className="tricolor h-[3px]" />
 
-          {/* Dropdown Header */}
           <div className="flex items-center justify-between gap-2 border-b border-[rgba(180,35,60,0.16)] bg-[#FFF1F3] px-4 py-3">
             <div className="flex items-center gap-2">
               <h2 className="font-display text-sm font-bold text-[#30151B]">Notifications</h2>
@@ -146,7 +144,6 @@ export function NotificationBell({
             )}
           </div>
 
-          {/* Notification List */}
           <div className="max-h-[min(26rem,65vh)] divide-y divide-[rgba(180,35,60,0.16)] overflow-y-auto">
             {items.length === 0 ? (
               <div className="flex flex-col items-center justify-center px-6 py-10 text-center">
@@ -255,7 +252,6 @@ export function NotificationBell({
             )}
           </div>
 
-          {/* Footer */}
           <div className="border-t border-[rgba(180,35,60,0.16)] bg-white/90 px-4 py-2.5 text-center">
             <Link
               href="/notifications"

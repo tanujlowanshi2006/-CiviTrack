@@ -3,10 +3,6 @@ import type { UserRole } from "@/lib/types";
 export interface ComplaintAccessActor {
   id: string;
   role: UserRole;
-  /**
-   * Required to be `true` for officers (`officers.is_active === true`).
-   * Deactivated officers cannot access assigned complaints.
-   */
   isActiveOfficer?: boolean;
 }
 
@@ -27,17 +23,6 @@ export interface ComplaintAccessDecision {
   reason: ComplaintAccessDecisionReason;
 }
 
-/**
- * Single source of truth for complaint detail & interaction authorization.
- *
- * Access policy:
- *  - Unauthenticated user: DENIED
- *  - Admin (`role === "admin"`): ALLOWED
- *  - Reporting citizen (`reporter_id === user.id`): ALLOWED
- *  - Active assigned officer (`role === "officer"`, `isActiveOfficer === true`,
- *    and `assigned_officer_id === user.id`): ALLOWED
- *  - Any other citizen, unassigned officer, or deactivated officer: DENIED
- */
 export function evaluateComplaintAccess(
   actor: ComplaintAccessActor | null | undefined,
   complaint: ComplaintAccessTarget | null | undefined,
@@ -77,10 +62,6 @@ export function canAccessComplaint(
   return evaluateComplaintAccess(actor, complaint).allowed;
 }
 
-/**
- * Returns true for `/issues/<id>` detail routes (and `/issues/new`),
- * while leaving `/issues` itself untouched by the detail redirect.
- */
 export function isProtectedIssueDetailPath(pathname: string): boolean {
   if (!pathname.startsWith("/issues/")) return false;
   const remainder = pathname.slice("/issues/".length).trim();

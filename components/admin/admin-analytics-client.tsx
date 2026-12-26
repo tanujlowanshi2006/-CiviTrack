@@ -121,7 +121,6 @@ export function AdminAnalyticsClient({
       navigateWithRange({ range: "all", from: null, to: null });
       return;
     }
-    // Swap if user entered from > to
     if (cleanFrom && cleanTo && cleanFrom > cleanTo) {
       navigateWithRange({ range: "custom", from: cleanTo, to: cleanFrom });
       return;
@@ -165,7 +164,6 @@ export function AdminAnalyticsClient({
       const found = monthlyTrends.find((m) => m.key === selectedMonthKey);
       if (found) return found;
     }
-    // Default to latest month with activity, or the last month in series
     const latestWithData = [...monthlyTrends].reverse().find((m) => m.total > 0);
     return latestWithData ?? monthlyTrends[monthlyTrends.length - 1];
   }, [monthlyTrends, selectedMonthKey]);
@@ -175,7 +173,6 @@ export function AdminAnalyticsClient({
     [monthlyTrends],
   );
 
-  // SVG donut geometry for Resolution Rate
   const ringRadius = 56;
   const ringCircumference = 2 * Math.PI * ringRadius;
   const clampedRate = Math.max(0, Math.min(100, totals.resolutionRate));
@@ -183,7 +180,6 @@ export function AdminAnalyticsClient({
 
   return (
     <div className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
-      {/* Hero Banner */}
       <section className="glass-dark relative overflow-hidden rounded-3xl p-6 text-[#30151B] sm:p-8">
         <div className="bg-grid-dark pointer-events-none absolute inset-0 opacity-65" />
         <div className="pointer-events-none absolute -top-24 right-8 size-72 rounded-full bg-electric-500/25 blur-3xl" />
@@ -231,7 +227,6 @@ export function AdminAnalyticsClient({
         </Alert>
       )}
 
-      {/* Date Range Filter Bar */}
       <section
         aria-label="Date range filter"
         className="rounded-3xl bg-white/75 p-4 shadow-soft ring-1 ring-[rgba(180,35,60,0.16)] sm:p-5"
@@ -307,7 +302,6 @@ export function AdminAnalyticsClient({
         </div>
       </section>
 
-      {/* Primary KPI Grid: Total, Pending, In Progress, Resolved, Rejected */}
       <section aria-label="Complaint summary statistics" className="grid grid-cols-2 gap-3.5 sm:gap-4 lg:grid-cols-5">
         <KpiCard
           label="Total Complaints"
@@ -364,9 +358,7 @@ export function AdminAnalyticsClient({
         </div>
       </section>
 
-      {/* Monthly Trends Chart + Resolution Rate Gauge */}
       <section className="grid gap-6 lg:grid-cols-12">
-        {/* Monthly Complaint Trends */}
         <div className="flex flex-col rounded-3xl bg-white/75 p-5 shadow-soft ring-1 ring-[rgba(180,35,60,0.16)] sm:p-6 lg:col-span-8">
           <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
             <div>
@@ -399,7 +391,6 @@ export function AdminAnalyticsClient({
                   role="img"
                   aria-label="Monthly complaint trends bar chart"
                 >
-                  {/* Horizontal gridlines */}
                   {[0, 0.25, 0.5, 0.75, 1].map((step) => {
                     const y = 185 - step * 155;
                     const tickVal = Math.round(maxMonthlyVal * step);
@@ -425,7 +416,6 @@ export function AdminAnalyticsClient({
                     );
                   })}
 
-                  {/* Month columns */}
                   {monthlyTrends.map((point, idx) => {
                     const chartWidth = Math.max(420, monthlyTrends.length * 74) - 56;
                     const slotWidth = chartWidth / monthlyTrends.length;
@@ -448,7 +438,6 @@ export function AdminAnalyticsClient({
                         onClick={() => setSelectedMonthKey(point.key)}
                         onMouseEnter={() => setSelectedMonthKey(point.key)}
                       >
-                        {/* Active column highlight */}
                         <rect
                           x={centerX - slotWidth / 2 + 4}
                           y={20}
@@ -458,7 +447,6 @@ export function AdminAnalyticsClient({
                           fill={isSelected ? "rgba(220, 38, 60, 0.07)" : "transparent"}
                         />
 
-                        {/* Total bar */}
                         <rect
                           x={centerX - barW - gap / 2}
                           y={185 - totalH}
@@ -471,7 +459,6 @@ export function AdminAnalyticsClient({
                           )}
                         />
 
-                        {/* Resolved bar */}
                         <rect
                           x={centerX + gap / 2}
                           y={185 - resolvedH}
@@ -484,7 +471,6 @@ export function AdminAnalyticsClient({
                           )}
                         />
 
-                        {/* Value label above total */}
                         {point.total > 0 && (
                           <text
                             x={centerX - barW / 2 - gap / 2}
@@ -496,7 +482,6 @@ export function AdminAnalyticsClient({
                           </text>
                         )}
 
-                        {/* X-axis label */}
                         <text
                           x={centerX}
                           y={208}
@@ -514,7 +499,6 @@ export function AdminAnalyticsClient({
                 </svg>
               </div>
 
-              {/* Selected Month Breakdown Strip */}
               {activeMonth && (
                 <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white/90 px-4 py-3 ring-1 ring-[rgba(180,35,60,0.16)]">
                   <div className="flex items-center gap-2">
@@ -536,7 +520,6 @@ export function AdminAnalyticsClient({
           )}
         </div>
 
-        {/* Resolution Rate Percentage Card */}
         <div className="flex flex-col justify-between rounded-3xl bg-white/75 p-5 shadow-soft ring-1 ring-[rgba(180,35,60,0.16)] sm:p-6 lg:col-span-4">
           <div>
             <h2 className="font-display text-lg font-bold text-[#30151B]">Resolution Rate</h2>
@@ -615,9 +598,7 @@ export function AdminAnalyticsClient({
         </div>
       </section>
 
-      {/* Department-wise & Category-wise Distributions */}
       <section className="grid gap-6 lg:grid-cols-2">
-        {/* Department-wise distribution */}
         <div className="rounded-3xl bg-white/75 p-5 shadow-soft ring-1 ring-[rgba(180,35,60,0.16)] sm:p-6">
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
@@ -700,7 +681,6 @@ export function AdminAnalyticsClient({
           </div>
         </div>
 
-        {/* Category-wise distribution */}
         <div className="rounded-3xl bg-white/75 p-5 shadow-soft ring-1 ring-[rgba(180,35,60,0.16)] sm:p-6">
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
@@ -761,7 +741,6 @@ export function AdminAnalyticsClient({
         </div>
       </section>
 
-      {/* Ward-wise Complaint Summary */}
       <section className="rounded-3xl bg-white/75 p-5 shadow-soft ring-1 ring-[rgba(180,35,60,0.16)] sm:p-6">
         <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
           <div className="flex items-center gap-2.5">
@@ -786,7 +765,6 @@ export function AdminAnalyticsClient({
           </div>
         ) : (
           <>
-            {/* Desktop Table */}
             <div className="mt-5 hidden overflow-x-auto md:block">
               <table className="w-full border-collapse text-left text-sm">
                 <thead>
@@ -829,7 +807,6 @@ export function AdminAnalyticsClient({
               </table>
             </div>
 
-            {/* Mobile Cards */}
             <div className="mt-4 space-y-2.5 md:hidden">
               {wardSummary.slice(0, 6).map((ward) => {
                 const meta = WARD_PRIORITY_META[ward.priority];
@@ -876,7 +853,6 @@ export function AdminAnalyticsClient({
         )}
       </section>
 
-      {/* Officer Workload & Performance Summary */}
       <section className="rounded-3xl bg-white/75 p-5 shadow-soft ring-1 ring-[rgba(180,35,60,0.16)] sm:p-6">
         <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
           <div className="flex items-center gap-2.5">
@@ -943,7 +919,6 @@ export function AdminAnalyticsClient({
         )}
       </section>
 
-      {/* SLA Compliance, On-Time vs Late & Escalation Trends */}
       <section className="rounded-3xl bg-white/75 p-5 shadow-soft ring-1 ring-[rgba(180,35,60,0.16)] sm:p-6">
         <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
           <div className="flex items-center gap-2.5">
@@ -965,7 +940,6 @@ export function AdminAnalyticsClient({
         </div>
 
         <div className="mt-5 grid gap-6 lg:grid-cols-12">
-          {/* SLA Compliance + On-Time vs Late */}
           <div className="space-y-4 rounded-2xl bg-[rgba(220,38,60,0.07)] p-4 ring-1 ring-[rgba(180,35,60,0.16)] lg:col-span-5">
             <div className="flex items-center justify-between gap-3">
               <div>
@@ -1020,7 +994,6 @@ export function AdminAnalyticsClient({
               )}
             </div>
 
-            {/* Escalation Trend Mini-Bars */}
             {slaAnalytics.escalationTrends.length > 0 && (
               <div className="space-y-2 border-t border-[rgba(180,35,60,0.16)] pt-3">
                 <p className="text-[11px] font-bold tracking-wider text-[#765B62] uppercase">
@@ -1047,7 +1020,6 @@ export function AdminAnalyticsClient({
             )}
           </div>
 
-          {/* Department-wise SLA Compliance */}
           <div className="space-y-3 lg:col-span-7">
             <h3 className="text-xs font-bold tracking-wider text-[#765B62] uppercase">
               Department-wise SLA Compliance
@@ -1090,7 +1062,6 @@ export function AdminAnalyticsClient({
         </div>
       </section>
 
-      {/* Citizen Satisfaction & Rating Distribution */}
       <section className="rounded-3xl bg-white/75 p-5 shadow-soft ring-1 ring-[rgba(180,35,60,0.16)] sm:p-6">
         <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
           <div className="flex items-center gap-2.5">
@@ -1123,7 +1094,6 @@ export function AdminAnalyticsClient({
           </div>
         ) : (
           <div className="mt-5 grid gap-6 lg:grid-cols-12">
-            {/* Average Citizen Rating + Distribution Chart */}
             <div className="space-y-4 rounded-2xl bg-[rgba(220,38,60,0.07)] p-4 ring-1 ring-[rgba(180,35,60,0.16)] lg:col-span-5">
               <div className="flex items-center justify-between gap-3">
                 <div>
@@ -1156,7 +1126,6 @@ export function AdminAnalyticsClient({
                 </div>
               </div>
 
-              {/* 5 -> 1 Star Distribution Bars */}
               <div className="space-y-2 pt-2">
                 {feedbackAnalytics.distribution.map((row) => (
                   <div key={row.rating} className="flex items-center gap-2.5 text-xs">
@@ -1185,7 +1154,6 @@ export function AdminAnalyticsClient({
               </div>
             </div>
 
-            {/* Department-wise Average Satisfaction */}
             <div className="space-y-3 lg:col-span-7">
               <h3 className="text-xs font-bold tracking-wider text-[#765B62] uppercase">
                 Department-wise Average Satisfaction
@@ -1235,7 +1203,6 @@ export function AdminAnalyticsClient({
         )}
       </section>
 
-      {/* Recent Complaints Table */}
       <section className="rounded-3xl bg-white/75 p-5 shadow-soft ring-1 ring-[rgba(180,35,60,0.16)] sm:p-6">
         <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
           <div>
@@ -1266,7 +1233,6 @@ export function AdminAnalyticsClient({
           </div>
         ) : (
           <>
-            {/* Desktop Table */}
             <div className="mt-5 hidden overflow-x-auto md:block">
               <table className="w-full border-collapse text-left text-sm">
                 <thead>
@@ -1337,7 +1303,6 @@ export function AdminAnalyticsClient({
               </table>
             </div>
 
-            {/* Mobile Stacked Cards */}
             <div className="mt-4 space-y-3 md:hidden">
               {recentComplaints.map((item) => {
                 const prio = PRIORITY_META[item.priority];

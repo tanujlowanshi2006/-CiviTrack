@@ -8,7 +8,6 @@ import { PageTransition } from "@/components/ui/motion";
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="grid min-h-dvh lg:grid-cols-[minmax(0,1.04fr)_minmax(0,1fr)]">
-      {/* ---------- 3D Smart-City Brand Panel (Desktop) ---------- */}
       <aside className="relative hidden overflow-hidden border-r border-[rgba(180,35,60,0.16)] bg-[#FFF1F3] text-[#30151B] lg:flex lg:flex-col">
         <div className="tricolor h-[3px]" />
         <Image
@@ -61,7 +60,6 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         </div>
       </aside>
 
-      {/* ---------- Light Red Glassmorphic Form Side ---------- */}
       <main className="relative flex flex-col overflow-hidden bg-[#FFF7F7] text-[#30151B]">
         <div className="tricolor h-[3px] lg:hidden" />
         <div className="bg-grid mask-fade-b pointer-events-none absolute inset-x-0 top-0 h-80 opacity-45" />

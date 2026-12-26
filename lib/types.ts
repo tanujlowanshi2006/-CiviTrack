@@ -57,7 +57,6 @@ export interface Issue {
   resolved_at: string | null;
 }
 
-/** Issue joined with lookup tables, as returned by list queries */
 export interface IssueWithRelations extends Issue {
   category: Pick<Category, "id" | "name" | "slug" | "color"> | null;
   department: Pick<Department, "id" | "name"> | null;
@@ -129,9 +128,7 @@ export interface CategoryAnalyticsRow {
 }
 
 export interface MonthlyTrendPoint {
-  /** YYYY-MM key */
   key: string;
-  /** Short readable label e.g. "Dec '26" */
   label: string;
   total: number;
   resolved: number;
@@ -248,7 +245,6 @@ export interface FeedbackAnalyticsSummary {
   avgRating: number | null;
   fiveStarCount: number;
   lowRatingCount: number;
-  /** Counts for ratings 1..5 */
   distribution: Array<{ rating: 1 | 2 | 3 | 4 | 5; count: number; percent: number }>;
   departmentSatisfaction: DepartmentSatisfactionRow[];
 }
@@ -383,14 +379,10 @@ export interface AdminSlaPageData {
 }
 
 export interface AdminAnalyticsData {
-  /** True when live Supabase is connected; false only if .env.local is unconfigured */
   isLive: boolean;
-  /** Applied date filter bounds (YYYY-MM-DD) or null when unfiltered */
   fromDate: string | null;
   toDate: string | null;
-  /** Overall all-time baseline directly from `public.issue_stats` view */
   allTimeStats: IssueStats;
-  /** Counts for the selected date range */
   totals: {
     total: number;
     pending: number;
@@ -412,7 +404,6 @@ export interface AdminAnalyticsData {
   recentComplaints: AnalyticsRecentIssue[];
 }
 
-/** Standard return shape for form Server Actions used with useActionState */
 export interface FormState {
   ok?: boolean;
   error?: string;

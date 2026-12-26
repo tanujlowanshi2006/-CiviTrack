@@ -112,7 +112,6 @@ export function OfficerDashboardClient({
 
   return (
     <div className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
-      {/* Officer Hero */}
       <section className="glass-dark relative overflow-hidden rounded-3xl p-6 text-[#30151B] sm:p-8">
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_1px_1px,rgba(214,184,191,0.06)_1px,transparent_0)] [background-size:24px_24px] opacity-80" />
         <div className="pointer-events-none absolute -top-24 right-8 size-72 rounded-full bg-[rgba(220,38,60,0.12)] blur-3xl" />
@@ -146,7 +145,6 @@ export function OfficerDashboardClient({
 
       {banner && <Alert tone={banner.tone}>{banner.text}</Alert>}
 
-      {/* KPI Strip (Own Workload + Own SLA Performance) */}
       <section className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 lg:grid-cols-6">
         <div className="rounded-3xl bg-white/75 p-4 shadow-[0_14px_32px_-16px_rgba(127,29,45,0.12)] ring-1 ring-[rgba(180,35,60,0.16)] backdrop-blur-md transition hover:bg-[#FFF1F3]">
           <div className="flex items-center justify-between text-xs font-semibold text-[#765B62]">
@@ -194,7 +192,6 @@ export function OfficerDashboardClient({
         </div>
       </section>
 
-      {/* Filter pills + Assigned Complaints List */}
       <section className="rounded-3xl bg-white/75 p-5 shadow-[0_20px_48px_-20px_rgba(127,29,45,0.14)] ring-1 ring-[rgba(180,35,60,0.16)] backdrop-blur-xl sm:p-6">
         <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
           <div>
@@ -294,7 +291,6 @@ export function OfficerDashboardClient({
         )}
       </section>
 
-      {/* Officer Status Update Slide-over Drawer */}
       {activeIssue && (
         <OfficerActionDrawer
           key={`${activeIssue.id}-${activeIssue.updated_at}`}

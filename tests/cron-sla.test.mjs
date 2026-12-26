@@ -27,7 +27,6 @@ test("3. Unequal token lengths (shorter, longer, multibyte UTF-8) return 401 wit
     status: 401,
     error: "Unauthorized",
   });
-  // Same UTF-16 code-unit length as a 16-char ASCII secret, different UTF-8 byte length
   const ascii16 = "aaaaaaaaaaaaaaaa";
   const utf8Multi16 = "aaaaaaaaaaaaaaaé";
   assert.equal(ascii16.length, utf8Multi16.length);

@@ -86,7 +86,6 @@ export function LocationPicker({
             ward: ward || latestRef.current.ward,
           });
         } catch {
-          // Offline or rate-limited; user can still edit address manually
         } finally {
           setResolvingAddr(false);
         }
@@ -176,7 +175,6 @@ export function LocationPicker({
 
   return (
     <div className="space-y-3">
-      {/* Search + GPS toolbar */}
       <div className="flex flex-col gap-2 sm:flex-row">
         <div className="relative flex-1">
           <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-[#765B62]" />
@@ -236,7 +234,6 @@ export function LocationPicker({
         </button>
       </div>
 
-      {/* Quick Bhopal locality chips */}
       <div className="scrollbar-none flex items-center gap-1.5 overflow-x-auto pb-1">
         <span className="mr-1 inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-[#765B62]">
           <Navigation className="size-3" /> Quick jump:
@@ -261,7 +258,6 @@ export function LocationPicker({
         })}
       </div>
 
-      {/* Map canvas */}
       <div className="relative h-80 overflow-hidden rounded-2xl ring-1 ring-[rgba(180,35,60,0.16)] sm:h-96">
         <LocationPickerInner lat={value.lat} lng={value.lng} flyKey={flyKey} onChange={handleMapPick} />
 

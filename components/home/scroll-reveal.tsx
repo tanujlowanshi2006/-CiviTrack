@@ -10,11 +10,6 @@ import {
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
-/**
- * Returns `false` during SSR AND initial client hydration (guaranteeing 100% identical DOM/styles
- * and zero React #418 hydration errors), then flips to `true` right after hydration so
- * Framer Motion `whileInView` and scroll effects activate smoothly.
- */
 export function useClientMotionReady() {
   const [ready, setReady] = useState(false);
   useEffect(() => {
@@ -26,9 +21,6 @@ export function useClientMotionReady() {
 
 type Direction = "up" | "down" | "left" | "right" | "scale";
 
-/**
- * Scroll-triggered reveal powered by Framer Motion `whileInView`.
- */
 export function ScrollReveal({
   children,
   delay = 0,
@@ -73,9 +65,6 @@ export function ScrollReveal({
   );
 }
 
-/**
- * Staggered card grid container powered by Framer Motion `whileInView` + `staggerChildren`.
- */
 export function StaggerGroup({
   children,
   stagger = 0.08,
@@ -147,9 +136,6 @@ export function StaggerItem({
   );
 }
 
-/**
- * Hero entrance stagger on initial page load.
- */
 export function HeroEntrance({
   children,
   delayClass = "",
@@ -162,9 +148,6 @@ export function HeroEntrance({
   return <div className={cn("animate-fade-up", delayClass, className)}>{children}</div>;
 }
 
-/**
- * Scroll-linked parallax wrapper using `useScroll` + `useTransform`.
- */
 export function ParallaxShift({
   children,
   offset = 32,
@@ -191,9 +174,6 @@ export function ParallaxShift({
   );
 }
 
-/**
- * Hero background parallax & gradient drift layer driven by `useScroll` + `useTransform`.
- */
 export function HeroParallaxBackdrop() {
   const ready = useClientMotionReady();
   const reduce = useReducedMotion();
@@ -228,9 +208,6 @@ export function HeroParallaxBackdrop() {
   );
 }
 
-/**
- * Progressive scroll-driven connector beam for the 3-step civic workflow timeline.
- */
 export function WorkflowScrollTimeline({ children }: { children: ReactNode }) {
   const ref = useRef<HTMLDivElement | null>(null);
   const ready = useClientMotionReady();
@@ -245,7 +222,6 @@ export function WorkflowScrollTimeline({ children }: { children: ReactNode }) {
 
   return (
     <div ref={ref} className="relative mt-8">
-      {/* Desktop horizontal glowing progress line behind the 3 step cards */}
       <div
         aria-hidden
         className="pointer-events-none absolute top-12 right-16 left-16 hidden h-[3px] overflow-hidden rounded-full bg-ink-200/70 md:block"
@@ -256,7 +232,6 @@ export function WorkflowScrollTimeline({ children }: { children: ReactNode }) {
         />
       </div>
 
-      {/* Mobile vertical glowing progress line along left edge */}
       <div
         aria-hidden
         className="pointer-events-none absolute top-8 bottom-8 left-6 w-[3px] overflow-hidden rounded-full bg-ink-200/60 md:hidden"

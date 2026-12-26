@@ -31,11 +31,6 @@ function escapeHtml(str: string) {
     .replace(/"/g, "&quot;");
 }
 
-/**
- * Direct imperative Leaflet wrapper that cleanly initializes and disposes its map instance.
- * Avoids react-leaflet v5 MapContainer double-init ("Map container is being reused by another instance")
- * under React 19 + Next.js 16 Partial Prefetching route transitions.
- */
 export default function IssuesMapInner({
   issues,
   selectedId,
@@ -60,12 +55,10 @@ export default function IssuesMapInner({
     onSelectRef.current = onSelect;
   }, [onSelect]);
 
-  // Initialize and cleanly destroy Leaflet map instance
   useEffect(() => {
     const el = hostRef.current;
     if (!el) return;
 
-    // Clear any stale _leaflet_id left by fast React 19 concurrent remounts
     if ("_leaflet_id" in el) {
       delete (el as HTMLDivElement & { _leaflet_id?: number })._leaflet_id;
     }
@@ -95,7 +88,6 @@ export default function IssuesMapInner({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Sync markers whenever issues or selectedId changes
   useEffect(() => {
     const group = layerRef.current;
     if (!group) return;
@@ -128,7 +120,6 @@ export default function IssuesMapInner({
     }
   }, [issues, selectedId]);
 
-  // Smoothly fly to selected issue
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !selectedId) return;

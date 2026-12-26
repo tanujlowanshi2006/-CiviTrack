@@ -28,11 +28,6 @@ const KNOWN_BUSINESS_RULES: Array<{ pattern: RegExp; userMessage: string }> = [
   },
 ];
 
-/**
- * Maps a raw PostgreSQL/Supabase error to a safe, user-facing string.
- * Raw database error messages, relation/column/constraint names, and
- * internal details are never returned to clients.
- */
 export function mapSafeDatabaseError(
   error: DatabaseErrorLike | null | undefined,
   fallback: string,
@@ -48,10 +43,6 @@ export function mapSafeDatabaseError(
   return fallback;
 }
 
-/**
- * Logs only non-sensitive error metadata (action context + SQLSTATE/PostgREST code)
- * on the server and returns a safe generic message for the client.
- */
 export function handleActionDbError(
   context: string,
   error: DatabaseErrorLike | null | undefined,

@@ -59,7 +59,6 @@ export function AdminSlaClient({
 
   const rulesMap = useMemo(() => buildSlaRulesMap(data.rules), [data.rules]);
 
-  // Compute live SLA state per issue and sort most urgent / breached first
   const enrichedIssues = useMemo(() => {
     const rank: Record<string, number> = {
       breached: 5,
@@ -118,7 +117,6 @@ export function AdminSlaClient({
 
   return (
     <div className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
-      {/* Hero Banner */}
       <section className="glass-dark relative overflow-hidden rounded-3xl p-6 text-[#30151B] sm:p-8">
         <div className="bg-grid-dark pointer-events-none absolute inset-0 opacity-65" />
         <div className="pointer-events-none absolute -top-24 right-8 size-72 rounded-full bg-[#FFF1F3] blur-3xl" />
@@ -173,7 +171,6 @@ export function AdminSlaClient({
 
       {banner && <Alert tone={banner.tone}>{banner.text}</Alert>}
 
-      {/* 6 Primary SLA KPI Cards */}
       <section aria-label="SLA summary statistics" className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 lg:grid-cols-6">
         <SlaKpi label="Active SLAs" value={summary.activeTotal} sub={`${summary.compliancePercent}% compliance`} icon={Timer} tone="text-[#30151B]" />
         <SlaKpi label="On Track" value={summary.onTrack} sub="Within deadline" icon={CheckCircle2} tone="text-emerald-700" />
@@ -183,7 +180,6 @@ export function AdminSlaClient({
         <SlaKpi label="Escalated" value={summary.escalated} sub="Senior authority" icon={Flame} tone="text-[#B4233C]" />
       </section>
 
-      {/* Filters Bar */}
       <section aria-label="SLA filters" className="rounded-3xl bg-white/75 p-4 shadow-soft ring-1 ring-[rgba(180,35,60,0.16)] sm:p-5">
         <form onSubmit={applyFilters} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-6 lg:items-end">
           <label className="block space-y-1">
@@ -245,7 +241,6 @@ export function AdminSlaClient({
         </form>
       </section>
 
-      {/* Active & Recent SLA Complaint Queue */}
       <section className="rounded-3xl bg-white/75 p-5 shadow-soft ring-1 ring-[rgba(180,35,60,0.16)] sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -309,7 +304,6 @@ export function AdminSlaClient({
         )}
       </section>
 
-      {/* Configurable SLA Rules Editor */}
       <section className="rounded-3xl bg-white/75 p-5 shadow-soft ring-1 ring-[rgba(180,35,60,0.16)] sm:p-6">
         <div className="flex items-center gap-2.5">
           <span className="grid size-9 place-items-center rounded-xl bg-[rgba(220,38,60,0.10)] text-[#B4233C]">
@@ -339,7 +333,6 @@ export function AdminSlaClient({
         </div>
       </section>
 
-      {/* Department-wise & Officer-wise SLA Performance */}
       <section className="grid gap-6 lg:grid-cols-2">
         <div className="rounded-3xl bg-white/75 p-5 shadow-soft ring-1 ring-[rgba(180,35,60,0.16)] sm:p-6">
           <div className="flex items-center gap-2.5">
@@ -414,7 +407,6 @@ export function AdminSlaClient({
         </div>
       </section>
 
-      {/* Escalation Audit Log & Scheduler Job History */}
       <section className="grid gap-6 lg:grid-cols-12">
         <div className="rounded-3xl bg-white/75 p-5 shadow-soft ring-1 ring-[rgba(180,35,60,0.16)] sm:p-6 lg:col-span-7">
           <div className="flex items-center gap-2.5">

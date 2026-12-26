@@ -38,13 +38,11 @@ export function AdminWardsClient({ data }: { data: AdminWardTrackingData }) {
   const [selectedWardKey, setSelectedWardKey] = useState<string | null>(null);
   const [selectedIssueId, setSelectedIssueId] = useState<string | null>(null);
 
-  // Filter issues by category first (so ward summaries stay accurate when a category filter is chosen)
   const categoryFilteredIssues = useMemo(() => {
     if (categoryFilter === "all") return data.issues;
     return data.issues.filter((i) => i.category?.slug === categoryFilter);
   }, [data.issues, categoryFilter]);
 
-  // Recompute ward summaries when category filter is active; otherwise reuse server-computed summaries
   const baseWardSummaries: WardSummaryRow[] = useMemo(() => {
     if (categoryFilter === "all") return data.wardSummaries;
 
@@ -128,7 +126,6 @@ export function AdminWardsClient({ data }: { data: AdminWardTrackingData }) {
       });
   }, [categoryFilter, categoryFilteredIssues, data.wardSummaries]);
 
-  // Priority tier counts across baseWardSummaries
   const tierCounts = useMemo(() => {
     const counts: Record<WardPriorityLevel, number> = {
       critical: 0,
@@ -143,7 +140,6 @@ export function AdminWardsClient({ data }: { data: AdminWardTrackingData }) {
     return counts;
   }, [baseWardSummaries]);
 
-  // Apply priority & text search filters
   const filteredWards = useMemo(() => {
     const needle = searchQ.trim().toLowerCase();
     return baseWardSummaries.filter((w) => {
@@ -155,7 +151,6 @@ export function AdminWardsClient({ data }: { data: AdminWardTrackingData }) {
 
   const visibleWardKeys = useMemo(() => new Set(filteredWards.map((w) => w.wardKey)), [filteredWards]);
 
-  // Complaints shown on map (Pins mode) & drill-down
   const mapIssues = useMemo(() => {
     return categoryFilteredIssues.filter((issue) => {
       const key = normalizeWardKey(issue.ward);
@@ -186,7 +181,6 @@ export function AdminWardsClient({ data }: { data: AdminWardTrackingData }) {
 
   return (
     <div className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
-      {/* Hero Banner */}
       <section className="glass-dark relative overflow-hidden rounded-3xl p-6 text-[#30151B] sm:p-8">
         <div className="bg-grid-dark pointer-events-none absolute inset-0 opacity-65" />
         <div className="pointer-events-none absolute -top-24 right-8 size-72 rounded-full bg-electric-500/25 blur-3xl" />
@@ -223,13 +217,11 @@ export function AdminWardsClient({ data }: { data: AdminWardTrackingData }) {
         </div>
       </section>
 
-      {/* Transparent Data-Source Disclosure */}
       <Alert tone="info">
         <strong>Locality-based ward grouping:</strong> Wards are grouped directly from reported{" "}
         <code className="rounded bg-white/75 px-1.5 py-0.5 font-mono text-xs">issues.ward</code> labels and mapped using real complaint coordinates (<code className="font-mono text-xs">lat</code> / <code className="font-mono text-xs">lng</code>). Official BMC polygon boundaries can be connected later without changing existing complaints.
       </Alert>
 
-      {/* Priority Summary Strip (Click to filter) */}
       <section aria-label="Ward priority tiers" className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
         {PRIORITY_ORDER.map((level) => {
           const meta = WARD_PRIORITY_META[level];
@@ -264,7 +256,6 @@ export function AdminWardsClient({ data }: { data: AdminWardTrackingData }) {
         })}
       </section>
 
-      {/* Filters & Map Mode Bar */}
       <section className="rounded-3xl bg-white/75 p-4 shadow-soft ring-1 ring-[rgba(180,35,60,0.16)] sm:p-5">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex flex-1 flex-col gap-2.5 sm:flex-row sm:items-center">
@@ -304,7 +295,6 @@ export function AdminWardsClient({ data }: { data: AdminWardTrackingData }) {
             )}
           </div>
 
-          {/* Map Layer Mode Switcher */}
           <div
             role="group"
             aria-label="Map visualization mode"
@@ -334,9 +324,7 @@ export function AdminWardsClient({ data }: { data: AdminWardTrackingData }) {
         </div>
       </section>
 
-      {/* Main Map + Priority Leaderboard Split */}
       <section className="grid gap-6 lg:grid-cols-12">
-        {/* Interactive Leaflet Ward Map */}
         <div className="relative h-[26rem] overflow-hidden rounded-3xl bg-white/75 shadow-soft ring-1 ring-[rgba(180,35,60,0.16)] sm:h-[32rem] lg:col-span-7 lg:h-[36rem]">
           <WardMap
             mode={mapMode}
@@ -348,7 +336,6 @@ export function AdminWardsClient({ data }: { data: AdminWardTrackingData }) {
             onSelectIssue={setSelectedIssueId}
           />
 
-          {/* Floating Legend */}
           <div className="pointer-events-none absolute top-3 right-3 z-[400] hidden flex-wrap items-center gap-2 rounded-2xl bg-white/90 backdrop-blur-md px-3 py-2 text-[11px] font-semibold text-[#30151B] shadow-soft ring-1 ring-[rgba(180,35,60,0.16)] backdrop-blur sm:flex">
             {mapMode === "hotspots"
               ? PRIORITY_ORDER.map((lvl) => (
@@ -387,7 +374,6 @@ export function AdminWardsClient({ data }: { data: AdminWardTrackingData }) {
           )}
         </div>
 
-        {/* Ward Leaderboard Rail */}
         <div className="flex max-h-[36rem] flex-col overflow-hidden rounded-3xl bg-white/75 shadow-soft ring-1 ring-[rgba(180,35,60,0.16)] lg:col-span-5">
           <div className="flex items-center justify-between border-b border-[rgba(180,35,60,0.16)] px-5 py-4">
             <div className="flex items-center gap-2">
@@ -475,7 +461,6 @@ export function AdminWardsClient({ data }: { data: AdminWardTrackingData }) {
         </div>
       </section>
 
-      {/* Selected Ward Complaint Drill-down */}
       {selectedWard && (
         <section className="rounded-3xl bg-white/75 p-5 shadow-soft ring-1 ring-[rgba(180,35,60,0.16)] sm:p-6">
           <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">

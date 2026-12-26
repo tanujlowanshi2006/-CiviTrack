@@ -65,7 +65,6 @@ export function CitizenFeedbackCard({
     });
   };
 
-  // Already submitted view (shown to complaint owner or admin)
   if (feedback) {
     return (
       <section
@@ -121,7 +120,6 @@ export function CitizenFeedbackCard({
     );
   }
 
-  // Only the complaint owner can submit feedback
   if (!canSubmit) {
     return null;
   }
@@ -157,7 +155,6 @@ export function CitizenFeedbackCard({
 
         {error && <Alert tone="error">{error}</Alert>}
 
-        {/* Interactive 1–5 Star Selector */}
         <div className="space-y-2">
           <span className="block text-sm font-semibold text-[#30151B]">
             Overall Satisfaction <span className="text-[#B4233C]">*</span>
@@ -205,7 +202,6 @@ export function CitizenFeedbackCard({
           </div>
         </div>
 
-        {/* Optional Written Comment */}
         <div className="space-y-1.5">
           <div className="flex items-baseline justify-between">
             <label htmlFor="citizen-feedback-comment" className="text-sm font-semibold text-[#30151B]">

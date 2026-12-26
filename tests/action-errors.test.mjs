@@ -73,7 +73,6 @@ test("3. handleActionDbError logs only safe context/code metadata and returns ge
 test("4. admin.ts and notifications.ts do not return raw error.message directly and preserve schema-cache fallbacks", () => {
   for (const file of ["lib/actions/admin.ts", "lib/actions/notifications.ts"]) {
     const src = fs.readFileSync(path.resolve(file), "utf8");
-    // Ensure no `error: <x>.message` or `error: <x>?.message` remains
     assert.doesNotMatch(
       src,
       /error\s*:\s*[a-zA-Z0-9_]+\??\.message\b/,

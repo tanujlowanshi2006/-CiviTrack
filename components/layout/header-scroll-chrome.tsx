@@ -13,10 +13,6 @@ function useMounted() {
   return mounted;
 }
 
-/**
- * Top scroll-progress ribbon powered by Framer Motion useScroll + useSpring.
- * Renders identical base DOM on SSR and initial hydration to guarantee zero React #418 warnings.
- */
 export function ScrollProgressBar() {
   const mounted = useMounted();
   const reduce = useReducedMotion();
@@ -42,10 +38,6 @@ export function ScrollProgressBar() {
   );
 }
 
-/**
- * Sticky header surface that smoothly transitions its glassmorphism opacity,
- * border contrast, and elevation shadow as the user scrolls down the page.
- */
 export function StickyHeaderSurface({ children }: { children: ReactNode }) {
   const { scrollY } = useScroll();
   const [scrolled, setScrolled] = useState(false);

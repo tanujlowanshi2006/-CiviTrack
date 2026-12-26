@@ -4,7 +4,6 @@ import type { IssueStatus, StatusHistoryEntry } from "@/lib/types";
 import { cn, formatDate } from "@/lib/utils";
 import { StatusBadge } from "@/components/ui/status-badge";
 
-/** Formats elapsed time between two ISO timestamps, e.g. "+6h 15m" or "+2d 4h" */
 function elapsedLabel(prevIso: string, currIso: string): string | null {
   const diffMs = +new Date(currIso) - +new Date(prevIso);
   if (!Number.isFinite(diffMs) || diffMs < 60_000) return null;
@@ -28,7 +27,6 @@ export function StatusHistoryTimeline({
   compact?: boolean;
   className?: string;
 }) {
-  // Ensure strict chronological order (oldest -> newest)
   const ordered = [...history].sort((a, b) => +new Date(a.changed_at) - +new Date(b.changed_at));
 
   return (
@@ -41,7 +39,6 @@ export function StatusHistoryTimeline({
         className,
       )}
     >
-      {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[rgba(180,35,60,0.16)] pb-4">
         <div className="flex items-center gap-2.5">
           <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-[#B4233C] to-[#E85D75] text-white shadow-sm">
@@ -65,7 +62,6 @@ export function StatusHistoryTimeline({
         </div>
       ) : (
         <ol className={cn("relative mt-6 space-y-5", compact ? "pl-7" : "pl-8 sm:pl-9")}>
-          {/* Vertical gradient rail */}
           <span
             aria-hidden
             className={cn(
@@ -91,7 +87,6 @@ export function StatusHistoryTimeline({
 
             return (
               <li key={entry.id} className="relative">
-                {/* Timeline milestone node */}
                 <span
                   aria-hidden
                   style={{ backgroundColor: newMeta.hex }}
@@ -110,7 +105,6 @@ export function StatusHistoryTimeline({
                   <StepIcon className={cn("relative", compact ? "size-3" : "size-3.5")} />
                 </span>
 
-                {/* Event Card */}
                 <div
                   className={cn(
                     "rounded-2xl border p-4 transition-all duration-200",
@@ -119,7 +113,6 @@ export function StatusHistoryTimeline({
                       : "border-[rgba(180,35,60,0.16)] bg-[#FFF1F3]/85 hover:border-[rgba(180,35,60,0.16)]",
                   )}
                 >
-                  {/* Top row: transition badges + timestamp */}
                   <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                     <div className="flex flex-wrap items-center gap-1.5">
                       {oldMeta ? (
@@ -176,7 +169,6 @@ export function StatusHistoryTimeline({
                     </div>
                   </div>
 
-                  {/* Admin remark / reason block */}
                   {entry.note && (
                     <div
                       className={cn(
@@ -201,7 +193,6 @@ export function StatusHistoryTimeline({
                     </div>
                   )}
 
-                  {/* Actor attribution footer */}
                   <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#765B62]">
                     <span className="inline-flex items-center gap-1.5 font-medium text-ink-600">
                       {isAdminActor ? (

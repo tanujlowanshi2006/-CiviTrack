@@ -57,19 +57,13 @@ const ISSUE_SELECT = `
   department:departments(id, name)
 `;
 
-const SIGNED_PHOTO_TTL_SECONDS = 60 * 60; // 1 hour
+const SIGNED_PHOTO_TTL_SECONDS = 60 * 60;
 
-/**
- * Extracts a bucket-relative object path (`<userId>/<filename>`) from either a stored object path
- * or a legacy Supabase `/storage/v1/object/public/issue-photos/...` URL.
- * Returns `null` if the value is an external `https://` image URL that doesn't live in `issue-photos`.
- */
 function extractStoragePath(raw: string | null): string | null {
   if (!raw) return null;
   const trimmed = raw.trim();
   if (!trimmed) return null;
 
-  // Handle legacy public or signed Supabase storage URLs
   for (const marker of [`/object/public/${PHOTO_BUCKET}/`, `/object/sign/${PHOTO_BUCKET}/`]) {
     const idx = trimmed.indexOf(marker);
     if (idx !== -1) {
@@ -79,10 +73,9 @@ function extractStoragePath(raw: string | null): string | null {
   }
 
   if (/^https?:\/\//i.test(trimmed)) {
-    return null; // External URL (e.g. demo / external image), already directly renderable
+    return null;
   }
 
-  // Normalize accidental leading slashes or duplicate `issue-photos/` bucket prefix
   let cleaned = trimmed.replace(/^\/+/, "");
   if (cleaned.startsWith(`${PHOTO_BUCKET}/`)) {
     cleaned = cleaned.slice(PHOTO_BUCKET.length + 1);
@@ -90,12 +83,6 @@ function extractStoragePath(raw: string | null): string | null {
   return cleaned || null;
 }
 
-/**
- * Resolves private `photo_url` / `resolution_photo_url` storage paths into short-lived signed URLs
- * for authorized callers (photo owner or municipal admin, enforced by Supabase Storage RLS).
- * For anonymous or non-owner citizens, signing returns no URL and we set `photo_url: null`
- * so raw storage paths are never rendered as broken `<img src="...">` links or leaked to unauthorized users.
- */
 async function attachSignedPhotoUrls(
   supabase: Awaited<ReturnType<typeof createClient>>,
   issues: IssueWithRelations[],
@@ -129,7 +116,6 @@ async function attachSignedPhotoUrls(
       }
     }
 
-    // Fallback to individual `createSignedUrl` for any path missing from batch response
     const missing = pathList.filter((p) => !signedMap.has(p));
     if (missing.length > 0) {
       await Promise.all(
@@ -289,8 +275,6 @@ export async function getIssues(filters: IssueFilters = {}): Promise<{ issues: I
     return { issues: signed, isDemo: false };
   }
 
-  // Strip raw private storage paths from unsigned public lists (e.g. /, /issues, /map)
-  // so raw `<userId>/<filename>` paths are never exposed or rendered as broken relative URLs.
   const sanitized = rawIssues.map((item) => ({
     ...item,
     photo_url: extractStoragePath(item.photo_url) ? null : item.photo_url,
@@ -341,7 +325,6 @@ export async function getIssueDetail(id: string): Promise<{
 
   const supabase = await createClient();
 
-  // 1. Authenticate caller BEFORE querying any complaint or child records
   const {
     data: { user: currentUser },
   } = await supabase.auth.getUser();
@@ -350,7 +333,6 @@ export async function getIssueDetail(id: string): Promise<{
     return emptyResult("unauthenticated");
   }
 
-  // 2. Load caller role/active-officer status and target issue in parallel
   const [viewerProfileRes, viewerOfficerRes, issueRes] = await Promise.all([
     supabase.from("profiles").select("id, full_name, role").eq("id", currentUser.id).maybeSingle(),
     supabase.from("officers").select("is_active").eq("user_id", currentUser.id).maybeSingle(),
@@ -366,14 +348,11 @@ export async function getIssueDetail(id: string): Promise<{
   const isActiveOfficer = viewerRole === "officer" && viewerOfficerRes.data?.is_active === true;
 
   if (!issueRes.data) {
-    // Note: Once migration 0007 RLS is active, unauthorized queries also return 0 rows (not_found).
     return emptyResult("not_found");
   }
 
   const rawIssue = issueRes.data as unknown as IssueWithRelations;
 
-  // 3. Enforce strict server-side complaint authorization (owner | admin | active assigned officer)
-  //    BEFORE loading status_history, comments, profiles, upvotes, or signing private photos.
   const decision = evaluateComplaintAccess(
     { id: currentUser.id, role: viewerRole, isActiveOfficer },
     { reporter_id: rawIssue.reporter_id, assigned_officer_id: rawIssue.assigned_officer_id },
@@ -385,7 +364,6 @@ export async function getIssueDetail(id: string): Promise<{
 
   const hadPhotoOnRecord = Boolean(rawIssue.photo_url);
 
-  // 4. Caller is authorized — now load status history, comments, and upvote state
   const [historyRes, rawCommentsRes, upvoteRes] = await Promise.all([
     supabase.from("status_history").select("*").eq("issue_id", id).order("changed_at", { ascending: true }),
     supabase
@@ -470,12 +448,6 @@ export async function getMyIssues(userId: string): Promise<IssueWithRelations[]>
   return attachSignedPhotoUrls(supabase, rawIssues, true);
 }
 
-/**
- * Fetches notifications for the currently signed-in citizen.
- * - Uses `public.notifications` (enforced by RLS `auth.uid() = user_id`) once migration 0003 is applied.
- * - Automatically falls back to deriving status-change alerts from `public.status_history` for the user's
- *   own reported issues if migration 0003 hasn't been executed yet, so the UI never breaks.
- */
 export async function getUserNotifications(
   userId: string,
   limit = 50,
@@ -500,7 +472,6 @@ export async function getUserNotifications(
 
   const supabase = await createClient();
 
-  // Primary path: dedicated `public.notifications` table (created by 0003_notifications.sql)
   let { data, error } = await supabase
     .from("notifications")
     .select(
@@ -510,7 +481,6 @@ export async function getUserNotifications(
     .order("created_at", { ascending: false })
     .limit(limit);
 
-  // Graceful fallback if 0006_sla_escalation.sql hasn't added notification_type / escalation_id yet
   if (error && error.message.includes("notification_type")) {
     const retry = await supabase
       .from("notifications")
@@ -557,7 +527,6 @@ export async function getUserNotifications(
     return { notifications: mapped, usesDedicatedTable: true };
   }
 
-  // Fallback path (before 0003_notifications.sql is executed): derive strictly from the user's own issues + status_history
   const { data: myIssues } = await supabase
     .from("issues")
     .select("id, title")
@@ -608,7 +577,6 @@ const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"] as const;
 
 function toIstYearMonth(iso: string): string {
-  // Shift UTC timestamp by +05:30 to get Bhopal (IST) year-month deterministically
   const d = new Date(new Date(iso).getTime() + 330 * 60 * 1000);
   const y = d.getUTCFullYear();
   const m = String(d.getUTCMonth() + 1).padStart(2, "0");
@@ -625,7 +593,7 @@ function formatMonthLabel(ym: string): string {
 function buildMonthSeries(fromDate: string | null, toDate: string | null, issueMonthKeys: string[]): string[] {
   const nowIst = new Date(Date.now() + 330 * 60 * 1000);
   const defaultEndY = nowIst.getUTCFullYear();
-  const defaultEndM = nowIst.getUTCMonth(); // 0-indexed
+  const defaultEndM = nowIst.getUTCMonth();
 
   let endY = defaultEndY;
   let endM = defaultEndM;
@@ -642,13 +610,11 @@ function buildMonthSeries(fromDate: string | null, toDate: string | null, issueM
     startY = y;
     startM = m - 1;
   } else {
-    // Default to last 6 months ending at endY/endM (or earlier if issues exist in last 12 months)
     const d = new Date(Date.UTC(endY, endM - 5, 1));
     startY = d.getUTCFullYear();
     startM = d.getUTCMonth();
   }
 
-  // Clamp to max 12 months for chart readability while preserving the latest months
   const totalMonths = (endY - startY) * 12 + (endM - startM) + 1;
   if (totalMonths > 12) {
     const d = new Date(Date.UTC(endY, endM - 11, 1));
@@ -668,7 +634,6 @@ function buildMonthSeries(fromDate: string | null, toDate: string | null, issueM
     cursor.setUTCMonth(cursor.getUTCMonth() + 1);
   }
 
-  // Ensure any issue month within the selected window appears if it wasn't already covered
   const keySet = new Set(keys);
   for (const k of issueMonthKeys) {
     if (!keySet.has(k)) {
@@ -680,11 +645,6 @@ function buildMonthSeries(fromDate: string | null, toDate: string | null, issueM
   return keys.slice(-12);
 }
 
-/**
- * Fetches live Admin Analytics directly from Supabase (`public.issue_stats`, `public.issues`,
- * `public.departments`, `public.categories`) with optional date-range filtering (`created_at`).
- * Never substitutes hardcoded demo issues when Supabase is configured.
- */
 export async function getAdminAnalytics(opts?: {
   from?: string | null;
   to?: string | null;
@@ -808,7 +768,6 @@ export async function getAdminAnalytics(opts?: {
 
   const rows = ((issuesRes.data ?? []) as unknown as RawAnalyticsRow[]);
 
-  // 1. Totals & Status counts
   let reported = 0;
   let acknowledged = 0;
   let inProgress = 0;
@@ -817,7 +776,6 @@ export async function getAdminAnalytics(opts?: {
   let resolvedDurationDaysSum = 0;
   let resolvedWithTimestampCount = 0;
 
-  // Department buckets
   const deptBuckets = new Map<
     number | "unassigned",
     { name: string; total: number; pending: number; inProgress: number; resolved: number; rejected: number }
@@ -833,7 +791,6 @@ export async function getAdminAnalytics(opts?: {
     });
   }
 
-  // Category buckets
   const catBuckets = new Map<
     number,
     { category: Category; count: number; resolved: number }
@@ -842,7 +799,6 @@ export async function getAdminAnalytics(opts?: {
     catBuckets.set(c.id, { category: c, count: 0, resolved: 0 });
   }
 
-  // Monthly trend buckets
   const monthBuckets = new Map<
     string,
     { total: number; resolved: number; pending: number; inProgress: number; rejected: number }
@@ -863,7 +819,6 @@ export async function getAdminAnalytics(opts?: {
       }
     }
 
-    // Department aggregation
     const dKey = row.department_id ?? "unassigned";
     const dBucket =
       deptBuckets.get(dKey) ??
@@ -885,14 +840,12 @@ export async function getAdminAnalytics(opts?: {
     else if (row.status === "resolved") dBucket.resolved += 1;
     else if (row.status === "rejected") dBucket.rejected += 1;
 
-    // Category aggregation
     const cBucket = catBuckets.get(row.category_id);
     if (cBucket) {
       cBucket.count += 1;
       if (row.status === "resolved") cBucket.resolved += 1;
     }
 
-    // Monthly aggregation (IST)
     const ym = toIstYearMonth(row.created_at);
     const mBucket = monthBuckets.get(ym) ?? {
       total: 0,
@@ -1005,12 +958,6 @@ export async function getAdminAnalytics(opts?: {
   };
 }
 
-/**
- * Pure aggregator that computes ward/locality summaries and Ward Priority tiers
- * from real complaint rows using `ward`, `status`, `lat`, and `lng`.
- * Pending = `reported + acknowledged`. `in_progress`, `resolved`, and `rejected`
- * are counted separately and never increase pending priority.
- */
 export function computeWardSummaries(
   rows: Array<{
     ward: string | null;
@@ -1118,10 +1065,6 @@ export function computeWardSummaries(
     });
 }
 
-/**
- * Fetches live ward-wise tracking data directly from Supabase for `/admin/wards`.
- * Reuses `public.issues`, `public.categories`, and `public.departments` with zero schema changes.
- */
 export async function getAdminWardTracking(): Promise<AdminWardTrackingData> {
   if (!isSupabaseConfigured) {
     return {
@@ -1159,11 +1102,6 @@ export async function getAdminWardTracking(): Promise<AdminWardTrackingData> {
   };
 }
 
-/**
- * Fetches all municipal officers, their department assignments, live workload & performance metrics,
- * and registered non-admin user profiles that an admin can promote to `officer`.
- * Gracefully detects when `0004_department_officers.sql` has not been executed yet.
- */
 export async function getAdminOfficers(): Promise<AdminOfficersData> {
   if (!isSupabaseConfigured) {
     return {
@@ -1221,7 +1159,6 @@ export async function getAdminOfficers(): Promise<AdminOfficersData> {
 
   const officerIds = rawOfficers.map((o) => o.user_id);
 
-  // Fetch assigned issues for workload & performance calculations
   const workloadByOfficer = new Map<
     string,
     { total: number; pending: number; inProgress: number; resolved: number; rejected: number; resDaysSum: number; resDaysCount: number }
@@ -1303,10 +1240,6 @@ export async function getAdminOfficers(): Promise<AdminOfficersData> {
   };
 }
 
-/**
- * Fetches ONLY complaints currently assigned to the logged-in officer (`assigned_officer_id = userId`),
- * along with signed evidence photo URLs (allowed strictly for assigned complaints by storage RLS).
- */
 export async function getOfficerAssignedIssues(
   userId: string,
 ): Promise<{ issues: IssueWithRelations[]; migrationPending: boolean }> {
@@ -1354,9 +1287,6 @@ function isMissingFeedbackTable(err: { message?: string } | null | undefined): b
   );
 }
 
-/**
- * Fetches feedback for a single complaint (RLS restricts access strictly to the complaint owner or admin).
- */
 export async function getComplaintFeedback(
   complaintId: string,
 ): Promise<{ feedback: ComplaintFeedback | null; migrationPending: boolean }> {
@@ -1378,10 +1308,6 @@ export async function getComplaintFeedback(
   return { feedback: (data as ComplaintFeedback | null) ?? null, migrationPending: false };
 }
 
-/**
- * Computes live citizen satisfaction metrics (average rating, 1–5 star distribution,
- * and department-wise average satisfaction) from `public.complaint_feedback` for `/admin/analytics`.
- */
 export async function getFeedbackAnalyticsSummary(
   fromDate: string | null = null,
   toDate: string | null = null,
@@ -1481,10 +1407,6 @@ export async function getFeedbackAnalyticsSummary(
   };
 }
 
-/**
- * Fetches live citizen feedback for `/admin/feedback` with department, rating, date-range filters,
- * and pagination. Intentionally omits all private citizen identity columns.
- */
 export async function getAdminFeedback(opts?: {
   departmentId?: string | null;
   rating?: string | null;
@@ -1574,7 +1496,6 @@ export async function getAdminFeedback(opts?: {
     created_at: r.created_at,
   }));
 
-  // Filter by department & rating
   const deptFilter = opts?.departmentId && opts.departmentId !== "all" ? opts.departmentId : null;
   const ratingFilter = opts?.rating && opts.rating !== "all" ? opts.rating : null;
 
@@ -1590,7 +1511,6 @@ export async function getAdminFeedback(opts?: {
     return true;
   });
 
-  // Compute summary stats over filtered feedback (so KPIs reflect active filters)
   const totalCount = filtered.length;
   let sum = 0;
   let fiveStarCount = 0;
@@ -1635,10 +1555,6 @@ function isMissingSlaTable(err: { message?: string } | null | undefined): boolea
   );
 }
 
-/**
- * Fetches live SLA configuration rules from `public.sla_rules`.
- * Falls back gracefully to `FALLBACK_SLA_RULES` with `migrationPending: true` until migration 0006 is run.
- */
 export async function getSlaRules(): Promise<{ rules: SlaRule[]; migrationPending: boolean }> {
   if (!isSupabaseConfigured) {
     return { rules: FALLBACK_SLA_RULES, migrationPending: false };
@@ -1676,7 +1592,6 @@ async function getSlaAnalyticsSummary(
   const { rules, migrationPending } = await getSlaRules();
   const rulesMap = buildSlaRulesMap(rules);
 
-  // Pull SLA columns + escalation history when migration 0006 is live
   const slaFieldsById = new Map<
     string,
     {
@@ -1871,9 +1786,6 @@ async function getSlaAnalyticsSummary(
   };
 }
 
-/**
- * Fetches complete live SLA & Escalation monitoring data for `/admin/sla`.
- */
 export async function getAdminSlaDashboard(opts?: {
   departmentId?: string | null;
   priority?: string | null;
@@ -1960,7 +1872,6 @@ export async function getAdminSlaDashboard(opts?: {
   const departments = (deptsRes.data ?? []) as Department[];
   const issues = (issuesRes.data ?? []) as unknown as IssueWithRelations[];
 
-  // Summary, Department SLA, and Officer SLA aggregation
   let activeTotal = 0;
   let onTrack = 0;
   let dueSoon = 0;
@@ -2011,7 +1922,6 @@ export async function getAdminSlaDashboard(opts?: {
     else if (c.status === "resolved_late") resolvedLate += 1;
     if (c.escalationLevel > 0) escalated += 1;
 
-    // Department bucket
     const dKey = iss.department_id ?? "unassigned";
     let d = deptMap.get(dKey);
     if (!d) {
@@ -2035,7 +1945,6 @@ export async function getAdminSlaDashboard(opts?: {
     else if (c.status === "resolved_on_time") d.resolvedOnTime += 1;
     else if (c.status === "resolved_late") d.resolvedLate += 1;
 
-    // Officer bucket
     if (iss.assigned_officer_id) {
       const info = officerNameMap.get(iss.assigned_officer_id);
       let o = officerMap.get(iss.assigned_officer_id);

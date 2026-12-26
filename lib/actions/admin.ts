@@ -88,7 +88,6 @@ export async function adminUpdateComplaint(formData: FormData): Promise<AdminUpd
     return { ok: false, error: "Complaint not found." };
   }
 
-  // 1) Update priority, department assignment, optional officer assignment, and optional resolution note
   const patch: Record<string, unknown> = {
     priority: parsed.data.priority,
     department_id: deptId,
@@ -101,7 +100,6 @@ export async function adminUpdateComplaint(formData: FormData): Promise<AdminUpd
   }
 
   let { error: patchErr } = await supabase.from("issues").update(patch).eq("id", parsed.data.issueId);
-  // Graceful fallback if migration 0004 hasn't been executed yet and assigned_officer_id doesn't exist
   if (patchErr && hasOfficerField && patchErr.message.includes("assigned_officer_id")) {
     delete patch.assigned_officer_id;
     const retry = await supabase.from("issues").update(patch).eq("id", parsed.data.issueId);
@@ -114,7 +112,6 @@ export async function adminUpdateComplaint(formData: FormData): Promise<AdminUpd
     };
   }
 
-  // 2) If status changed, invoke the database RPC so status_history logs the admin note atomically
   if (current.status !== parsed.data.status) {
     const { error: rpcErr } = await supabase.rpc("update_issue_status", {
       p_issue_id: parsed.data.issueId,
@@ -190,10 +187,6 @@ export async function adminDeleteComplaint(issueId: string): Promise<AdminUpdate
   return { ok: true, message: "Complaint deleted." };
 }
 
-/**
- * Fetches chronological status_history for the Admin Dispatch Drawer so admins
- * can audit every status transition and remark right alongside the dispatch controls.
- */
 export async function adminGetIssueHistory(issueId: string): Promise<{
   ok: boolean;
   history: StatusHistoryEntry[];
@@ -268,10 +261,6 @@ const saveOfficerSchema = z.object({
   isActive: z.boolean(),
 });
 
-/**
- * Promotes a registered citizen to `officer` (or updates an existing officer's department,
- * designation, and active status). Enforces admin role on both server and database RLS.
- */
 export async function adminSaveOfficer(formData: FormData): Promise<AdminUpdateResult> {
   const parsed = saveOfficerSchema.safeParse({
     userId: formData.get("userId"),
@@ -306,7 +295,6 @@ export async function adminSaveOfficer(formData: FormData): Promise<AdminUpdateR
     return { ok: false, error: "Only municipal administrators can manage officers." };
   }
 
-  // Prevent accidentally demoting an admin account into an officer
   const { data: targetProfile } = await supabase
     .from("profiles")
     .select("id, role")
@@ -320,7 +308,6 @@ export async function adminSaveOfficer(formData: FormData): Promise<AdminUpdateR
     return { ok: false, error: "Admin accounts cannot be converted to officer accounts." };
   }
 
-  // 1) Set profile role to 'officer'
   if (targetProfile.role !== "officer") {
     const { error: roleErr } = await supabase
       .from("profiles")
@@ -334,7 +321,6 @@ export async function adminSaveOfficer(formData: FormData): Promise<AdminUpdateR
     }
   }
 
-  // 2) Upsert into public.officers
   const { error: upsertErr } = await supabase.from("officers").upsert(
     {
       user_id: parsed.data.userId,
@@ -361,10 +347,6 @@ export async function adminSaveOfficer(formData: FormData): Promise<AdminUpdateR
   return { ok: true, message: "Officer roster updated." };
 }
 
-/**
- * Removes an officer from `public.officers` and reverts their `profiles.role` to `'citizen'`.
- * Existing complaints remain intact (`assigned_officer_id` becomes `null` via FK `on delete set null`).
- */
 export async function adminDemoteOfficer(officerUserId: string): Promise<AdminUpdateResult> {
   if (!z.string().uuid().safeParse(officerUserId).success) {
     return { ok: false, error: "Invalid officer ID." };

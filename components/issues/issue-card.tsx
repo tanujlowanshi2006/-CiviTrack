@@ -28,7 +28,6 @@ export function IssueCard({
           compact && "p-4",
         )}
       >
-        {/* Top subtle accent shimmer line */}
         <span
           aria-hidden
           className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-cyber-400/70 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100"

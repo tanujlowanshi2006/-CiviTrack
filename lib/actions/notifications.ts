@@ -34,7 +34,6 @@ export async function markNotificationRead(
     .eq("user_id", user.id);
 
   if (error) {
-    // Graceful fallback if migration 0003 hasn't been executed yet in Supabase
     if (error.message.includes("notifications") && error.message.includes("schema cache")) {
       return { ok: true, persisted: false };
     }

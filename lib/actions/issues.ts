@@ -91,8 +91,6 @@ export async function createIssue(_prev: FormState, formData: FormData): Promise
     if (uploadError) {
       return { error: `Photo upload failed: ${uploadError.message}` };
     }
-    // Store the private storage object path (`<userId>/<file>`). Signed URLs are minted at read time
-    // only for authorized viewers (the reporting citizen or a municipal admin).
     photoUrl = objectPath;
   }
 

@@ -108,7 +108,6 @@ async function IssueDossier({
         </Alert>
       )}
 
-      {/* Header card */}
       <div className="glass-civic overflow-hidden rounded-3xl">
         <div className="tricolor h-1" />
         <div className="space-y-6 p-6 sm:p-8">
@@ -147,7 +146,6 @@ async function IssueDossier({
             <p className="max-w-3xl whitespace-pre-line text-base leading-relaxed text-[#765B62]">{issue.description}</p>
           </div>
 
-          {/* Step progress bar */}
           {issue.status !== "rejected" && (
             <div className="grid grid-cols-2 gap-2 rounded-2xl bg-[#FFF1F3] p-4 ring-1 ring-[rgba(180,35,60,0.16)] sm:grid-cols-4">
               {STATUS_FLOW.map((step, idx) => {
@@ -179,7 +177,6 @@ async function IssueDossier({
             </div>
           )}
 
-          {/* Assignment Progress (Privacy-safe: shows department & assignment stage without exposing private officer info) */}
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[#FFF1F3]/85 px-4 py-3 text-xs ring-1 ring-[rgba(180,35,60,0.16)]">
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1.5 font-semibold text-[#30151B]">
@@ -200,7 +197,6 @@ async function IssueDossier({
             </div>
           </div>
 
-          {/* SLA Deadline & Progress (Privacy-safe citizen view, Asia/Kolkata IST) */}
           <div className="space-y-3 rounded-2xl bg-[#FFF1F3]/85 p-4 ring-1 ring-[rgba(180,35,60,0.16)]">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-2 text-xs">
@@ -249,7 +245,6 @@ async function IssueDossier({
         </div>
       </div>
 
-      {/* Content + sidebar */}
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
         <div className="space-y-6">
           {issue.photo_url ? (
@@ -275,7 +270,6 @@ async function IssueDossier({
             </div>
           ) : null}
 
-          {/* Citizen Feedback & Rating (shown only when complaint is Resolved, strictly for owner / admin) */}
           {showFeedbackSection && (
             <CitizenFeedbackCard
               complaintId={issue.id}
@@ -285,7 +279,6 @@ async function IssueDossier({
             />
           )}
 
-          {/* Complete Status History Timeline */}
           <StatusHistoryTimeline history={history} currentStatus={issue.status} />
 
           <CommentsSection
@@ -296,7 +289,6 @@ async function IssueDossier({
           />
         </div>
 
-        {/* Right rail: mini map + metadata */}
         <aside className="space-y-6">
           <div className="glass-civic overflow-hidden rounded-3xl">
             <div className="h-64 w-full">

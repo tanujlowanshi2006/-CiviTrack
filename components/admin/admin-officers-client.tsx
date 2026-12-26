@@ -27,15 +27,12 @@ export function AdminOfficersClient({ data }: { data: AdminOfficersData }) {
   const [isPending, startTransition] = useTransition();
   const [banner, setBanner] = useState<{ tone: "success" | "error"; text: string } | null>(null);
 
-  // Promote / Add officer form
   const [selectedCandidateId, setSelectedCandidateId] = useState<string>(data.candidates[0]?.id ?? "");
   const [newDeptId, setNewDeptId] = useState<string>(String(data.departments[0]?.id ?? ""));
   const [newDesignation, setNewDesignation] = useState("Field Officer");
 
-  // Filter officers list by department
   const [deptFilter, setDeptFilter] = useState<string>("all");
 
-  // Inline edit state
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editDeptId, setEditDeptId] = useState<string>("");
   const [editDesignation, setEditDesignation] = useState<string>("");
@@ -125,7 +122,6 @@ export function AdminOfficersClient({ data }: { data: AdminOfficersData }) {
 
   return (
     <div className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
-      {/* Hero */}
       <section className="glass-dark relative overflow-hidden rounded-3xl p-6 text-[#30151B] sm:p-8">
         <div className="bg-grid-dark pointer-events-none absolute inset-0 opacity-65" />
         <div className="pointer-events-none absolute -top-24 right-8 size-72 rounded-full bg-electric-500/25 blur-3xl" />
@@ -172,7 +168,6 @@ export function AdminOfficersClient({ data }: { data: AdminOfficersData }) {
 
       {banner && <Alert tone={banner.tone}>{banner.text}</Alert>}
 
-      {/* KPI Summary Strip */}
       <section className="grid grid-cols-2 gap-3.5 lg:grid-cols-4">
         <div className="rounded-3xl bg-white/75 p-4 shadow-soft ring-1 ring-[rgba(180,35,60,0.16)] sm:p-5">
           <div className="flex items-center justify-between text-xs font-semibold text-[#765B62]">
@@ -221,7 +216,6 @@ export function AdminOfficersClient({ data }: { data: AdminOfficersData }) {
         </div>
       </section>
 
-      {/* Promote Registered User to Officer */}
       <section className="rounded-3xl bg-white/75 p-5 shadow-soft ring-1 ring-[rgba(180,35,60,0.16)] sm:p-6">
         <div className="flex items-center gap-2.5">
           <span className="grid size-9 place-items-center rounded-xl bg-[rgba(220,38,60,0.10)] text-[#B4233C]">
@@ -301,7 +295,6 @@ export function AdminOfficersClient({ data }: { data: AdminOfficersData }) {
         )}
       </section>
 
-      {/* Officer Roster & Workload Table */}
       <section className="rounded-3xl bg-white/75 p-5 shadow-soft ring-1 ring-[rgba(180,35,60,0.16)] sm:p-6">
         <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
           <div>
@@ -368,7 +361,6 @@ export function AdminOfficersClient({ data }: { data: AdminOfficersData }) {
                       </div>
                     </div>
 
-                    {/* Workload Metrics */}
                     <div className="grid grid-cols-5 gap-2 rounded-xl bg-white/75 p-2.5 text-center text-[11px] ring-1 ring-[rgba(180,35,60,0.16)] sm:min-w-[22rem]">
                       <div>
                         <p className="font-bold text-[#30151B]">{officer.assignedTotal}</p>
@@ -394,7 +386,6 @@ export function AdminOfficersClient({ data }: { data: AdminOfficersData }) {
                       </div>
                     </div>
 
-                    {/* Row Actions */}
                     <div className="flex flex-wrap items-center gap-2">
                       <Button
                         type="button"

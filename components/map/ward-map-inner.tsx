@@ -92,7 +92,6 @@ export default function WardMapInner({
     onSelectIssueRef.current = onSelectIssue;
   }, [onSelectWard, onSelectIssue]);
 
-  // Initialize Leaflet map imperatively (React 19 safe)
   useEffect(() => {
     const el = hostRef.current;
     if (!el) return;
@@ -124,7 +123,6 @@ export default function WardMapInner({
     };
   }, []);
 
-  // Render active layer (Ward Hotspots or Complaint Pins)
   useEffect(() => {
     const group = layerRef.current;
     if (!group) return;
@@ -135,7 +133,6 @@ export default function WardMapInner({
         const meta = WARD_PRIORITY_META[ward.priority];
         const isSel = ward.wardKey === selectedWardKey;
 
-        // Soft radius halo scaled by complaint count
         const haloRadius = Math.min(1100, 260 + ward.total * 70);
         L.circle([ward.centerLat, ward.centerLng], {
           radius: haloRadius,
@@ -174,7 +171,6 @@ export default function WardMapInner({
       return;
     }
 
-    // Complaint Pins mode
     for (const issue of issues) {
       const meta = STATUS_META[issue.status];
       const isSel = issue.id === selectedIssueId;
@@ -202,7 +198,6 @@ export default function WardMapInner({
     }
   }, [mode, wards, issues, selectedWardKey, selectedIssueId]);
 
-  // Smoothly fly to selected ward
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
